@@ -443,10 +443,21 @@
     });
   };
 
+  // ElNino (breadjs.github.io/elnino) covers 14.22/14.23 with its own WebKit
+  // chain. Wobkot Relapse does not reach that range, so point there instead
+  // of just reporting "unsupported" for those two versions.
+  var ELNINO_FIRMWARES = ['14.22', '14.23'];
+  var elninoCovered = !!match && ELNINO_FIRMWARES.indexOf(match[1]) !== -1;
+
   if (unsupported) {
     status.textContent = 'Unsupported firmware ' + match[1];
     status.className = 'error';
-    detail.textContent = 'Supported: 3.00–13.60 via Wobkot Relapse.';
+    if (elninoCovered) {
+      detail.innerHTML = 'Wobkot Relapse only covers 3.00\u201313.60. Firmware ' + match[1] +
+        ' is covered by <a href="https://breadjs.github.io/elnino/" style="color:#9cf">ElNino</a> instead.';
+    } else {
+      detail.textContent = 'Supported: 3.00–13.60 via Wobkot Relapse.';
+    }
     progress.hidden = true;
     percent.hidden = true;
     fetch('/exit').catch(function () { });

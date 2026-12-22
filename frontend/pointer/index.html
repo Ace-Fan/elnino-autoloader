@@ -18,7 +18,13 @@
   var fw = match ? parseFloat(match[1]) : 0;
 
   if (match && (fw < 3.00 || fw > 13.60)) {
-    document.getElementById('status').textContent = 'Unsupported firmware ' + match[1] + '.';
+    var statusEl = document.getElementById('status');
+    if (match[1] === '14.22' || match[1] === '14.23') {
+      statusEl.innerHTML = 'Unsupported firmware ' + match[1] +
+        '. Covered by <a href="https://breadjs.github.io/elnino/" style="color:#9cf">ElNino</a> instead.';
+    } else {
+      statusEl.textContent = 'Unsupported firmware ' + match[1] + '.';
+    }
     return;
   }
 
