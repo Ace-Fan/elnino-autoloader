@@ -453,8 +453,32 @@
     status.textContent = 'Unsupported firmware ' + match[1];
     status.className = 'error';
     if (elninoCovered) {
-      detail.innerHTML = 'Wobkot Relapse only covers 3.00\u201313.60. Firmware ' + match[1] +
-        ' is covered by <a href="https://breadjs.github.io/elnino/" style="color:#9cf">ElNino</a> instead.';
+      var ELNINO_URL = 'https://breadjs.github.io/elnino/';
+      var secondsLeft = 5;
+      var renderDetail = function () {
+        detail.innerHTML = 'Wobkot Relapse only covers 3.00\u201313.60. Firmware ' + match[1] +
+          ' is covered by <a href="' + ELNINO_URL + '" style="color:#9cf">ElNino</a> instead ' +
+          '&mdash; redirecting in ' + secondsLeft + 's&hellip; ' +
+          '<a href="#" id="cancelElninoRedirect" style="color:#999">cancel</a>';
+      };
+      renderDetail();
+      var redirectTimer = setInterval(function () {
+        secondsLeft--;
+        if (secondsLeft <= 0) {
+          clearInterval(redirectTimer);
+          location.href = ELNINO_URL;
+          return;
+        }
+        renderDetail();
+      }, 1000);
+      detail.addEventListener('click', function (e) {
+        if (e.target && e.target.id === 'cancelElninoRedirect') {
+          e.preventDefault();
+          clearInterval(redirectTimer);
+          detail.innerHTML = 'Wobkot Relapse only covers 3.00\u201313.60. Firmware ' + match[1] +
+            ' is covered by <a href="' + ELNINO_URL + '" style="color:#9cf">ElNino</a> instead.';
+        }
+      });
     } else {
       detail.textContent = 'Supported: 3.00–13.60 via Wobkot Relapse.';
     }

@@ -20,8 +20,32 @@
   if (match && (fw < 3.00 || fw > 13.60)) {
     var statusEl = document.getElementById('status');
     if (match[1] === '14.22' || match[1] === '14.23') {
-      statusEl.innerHTML = 'Unsupported firmware ' + match[1] +
-        '. Covered by <a href="https://breadjs.github.io/elnino/" style="color:#9cf">ElNino</a> instead.';
+      var ELNINO_URL = 'https://breadjs.github.io/elnino/';
+      var secondsLeft = 5;
+      var renderStatus = function () {
+        statusEl.innerHTML = 'Unsupported firmware ' + match[1] +
+          '. Covered by <a href="' + ELNINO_URL + '" style="color:#9cf">ElNino</a> instead' +
+          ' &mdash; redirecting in ' + secondsLeft + 's&hellip; ' +
+          '<a href="#" id="cancelElninoRedirect" style="color:#999">cancel</a>';
+      };
+      renderStatus();
+      var redirectTimer = setInterval(function () {
+        secondsLeft--;
+        if (secondsLeft <= 0) {
+          clearInterval(redirectTimer);
+          location.href = ELNINO_URL;
+          return;
+        }
+        renderStatus();
+      }, 1000);
+      statusEl.addEventListener('click', function (e) {
+        if (e.target && e.target.id === 'cancelElninoRedirect') {
+          e.preventDefault();
+          clearInterval(redirectTimer);
+          statusEl.innerHTML = 'Unsupported firmware ' + match[1] +
+            '. Covered by <a href="' + ELNINO_URL + '" style="color:#9cf">ElNino</a> instead.';
+        }
+      });
     } else {
       statusEl.textContent = 'Unsupported firmware ' + match[1] + '.';
     }
