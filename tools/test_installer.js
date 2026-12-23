@@ -12,7 +12,7 @@ function setup(file, options = {}) {
   const code = html.match(/<script>([\s\S]*?)<\/script>/)[1]
     .replaceAll('[[VERSION_PLACEHOLDER]]', 'test-version')
     .replaceAll('[[APP_DIR_PLACEHOLDER]]', 'test-version');
-  const nodes = Object.fromEntries(['status', 'repair', 'progress', 'percent', 'detail', 'progressBar', 'logContainer',
+  const nodes = Object.fromEntries(['status', 'repair', 'progress', 'percent', 'detail', 'progressBar', 'cacheButton', 'logContainer',
     'cacheCorruptOverlay', 'cancelRepair', 'repairMessage']
     .map(key => [key, { hidden: true, className: '', textContent: '', style: {}, focus() {},
       setAttribute(key, value) { this[key] = String(value); },
@@ -53,6 +53,10 @@ function setup(file, options = {}) {
     setTimeout: () => {},
     fetch: async path => {
       requests.push(path);
+      if (String(path).indexOf('127.0.0.1:8084') === 0) {
+        if (!options.pldmgr) throw new Error('Payload Manager is not running');
+        return {};
+      }
       if (path.endsWith('__complete__')) return { text: async () => options.incomplete ? 'wrong' : 'test-version' };
       return { ok: !options.requestFails };
     },
@@ -63,6 +67,7 @@ function setup(file, options = {}) {
       UNCACHED: 0, CHECKING: 1, DOWNLOADING: 2, UPDATEREADY: 4, CACHED: 5, OBSOLETE: 3,
       status: options.status === undefined ? 4 : options.status,
       addEventListener: (event, fn) => { listeners[event] = fn; },
+      update() { this.updated = true; },
       swapCache() {
         if (this.status !== this.UPDATEREADY) {
           const error = new Error('The object is in an invalid state');
@@ -100,6 +105,8 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
       assert.match(test.nodes.status.textContent, /Installed/);
       assert.equal(test.nodes.status.className, 'success');
       assert.equal(test.nodes.progress.className, 'success');
+      assert.equal(test.nodes.cacheButton.textContent, 'Cache complete');
+      assert.equal(test.nodes.cacheButton.disabled, true);
       assert.equal(test.logRequests[0].aborted, true, 'stop polling when the server shuts down');
       test.listeners.cached();
       assert.equal(test.nodes.progress.className, 'success', 'late cache events must preserve success');
@@ -124,6 +131,26 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   bare.logRequests[0].onload();
   assert.equal(bare.nodes.logContainer.hidden, false);
   assert.match(bare.nodes.logContainer.textContent, /Caching content/);
+
+  // The explicit button requests a full AppCache refresh and remains visible
+  // even though supported firmware also starts caching automatically.
+  const button = runInstaller();
+  button.nodes.cacheButton.onclick();
+  assert.match(button.nodes.status.textContent, /Caching everything/);
+  assert.match(button.nodes.detail.textContent, /ElNino, Payload Manager/);
+
+  // ElNino firmwares cache the same-origin mirror before opening it. The
+  // external GitHub Pages URL is intentionally never used at runtime.
+  for (const fw of ['14.22', '14.23']) {
+    const elnino = setup('frontend/installer-page/index.html', { fw });
+    assert(Object.keys(elnino.listeners).length > 0, fw + ': ElNino caching must start immediately');
+    assert.match(elnino.nodes.status.textContent, /Caching offline ElNino/);
+    elnino.listeners.cached();
+    await flush();
+    assert.deepEqual(elnino.requests, ['/app/test-version/__complete__', '/install'],
+      fw + ': should install after the mirrored cache completes');
+    assert.equal(elnino.target(), '/app/index.html', fw + ': installer must open the landing page after caching');
+  }
 
   // 3. Unsupported firmware refuses outright and signals /exit to the server
   const unsupported = setup('frontend/installer-page/index.html', { fw: '2.50' });
@@ -238,6 +265,12 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   await flush();
   assert.equal(pUnsupported.target(), undefined);
   assert.match(pUnsupported.nodes.status.textContent, /Unsupported/);
+
+  for (const fw of ['14.22', '14.23']) {
+    const pElnino = setup('frontend/pointer/index.html', { fw });
+    await flush();
+    assert.equal(pElnino.target(), '/elnino/index.html', fw + ': pointer must use the cached ElNino copy');
+  }
 
   // Desktop preview testing via ?fw= query parameter:
   const pDesk = setup('frontend/pointer/index.html', { ua: 'Mozilla/5.0', search: '?fw=11.00' });

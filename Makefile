@@ -35,6 +35,7 @@ STAGE := frontend/dist
 REGISTRY := include/file_registry.h include/file_registry.c
 ICONS := assets/icon0.png assets/icon.ico
 INSTALLER_LOGO := frontend/installer-page/logo.svg
+ELNINO_DIR ?= third_party/elnino
 HOST_PAYLOAD ?= $(ELF)
 PAYLOAD_TAG ?= $(shell git -C third_party/ps5-unified-autoloader describe --tags --always 2>/dev/null || echo v0.1.6-e7093cd)
 AUTOLOAD_PAYLOAD_VIRTUAL ?= ps5-unified-autoloader-$(PAYLOAD_TAG).elf
@@ -74,8 +75,18 @@ assets/icon.ico: assets/icon0.png
 $(INSTALLER_LOGO): assets/icon.svg
 	cp $< $@
 
-payload-deps:
+payload-deps: build-patched-elfldr
 	./tools/download_deps.sh
+
+# Build the local elfldr variant used by the landing page. It accepts a simple
+# browser POST on port 9021, so the manual Payload Manager button can hand off
+# the cached ELF without loading ElNino or invoking the jailbreak chain.
+build-patched-elfldr: third_party/ps5-elfldr/elfldr-ps5.elf
+	@mkdir -p build/deps
+	cp third_party/ps5-elfldr/elfldr-ps5.elf build/deps/elfldr.elf
+
+third_party/ps5-elfldr/elfldr-ps5.elf:
+	$(MAKE) -C third_party/ps5-elfldr PS5_PAYLOAD_SDK=$(SDK)
 
 # Modular autoloader page directory carrying autoloader.js first, the Wobkot
 # Relapse exploit second, and autoload.js/target ELF last.
@@ -94,9 +105,14 @@ page: payload-deps
 registry: version page $(INSTALLER_LOGO)
 	rm -rf $(STAGE)
 	@mkdir -p $(STAGE)/app/$(BUILD_VERSION)
+	@test -f $(ELNINO_DIR)/index.html || (echo "Missing ElNino mirror: $(ELNINO_DIR)" >&2; exit 1)
 	cp frontend/installer-page/index.html $(INSTALLER_LOGO) $(STAGE)/
 	cp frontend/pointer/index.html $(STAGE)/app/index.html
 	cp -R build/autoloader/. $(STAGE)/app/$(BUILD_VERSION)/
+	@mkdir -p $(STAGE)/elnino
+	cp -R $(ELNINO_DIR)/. $(STAGE)/elnino/
+	# ElNino's listener must understand the browser POST handoff as well.
+	cp third_party/ps5-elfldr/elfldr-ps5.elf $(STAGE)/elnino/elfldr.elf
 	@echo "$(BUILD_VERSION)" > $(STAGE)/VERSION
 	$(PYTHON) tools/gen_file_registry.py $(STAGE) $(word 1,$(REGISTRY)) $(word 2,$(REGISTRY))
 
@@ -118,7 +134,7 @@ host: $(HOST_PAYLOAD) payload-deps assets/icon.ico
 	    --payload-bin $(HOST_PAYLOAD)
 	$(PYTHON) $(LOADER)/tools/build_host.py \
 	    --dir build/host \
-	    --version $(BUILD_VERSION) --name "PS5 WEBKIT AUTOLOADER" --output webkit-autoloader-host.py
+	    --version $(BUILD_VERSION) --name "ELNINO AUTOLOADER" --output webkit-autoloader-host.py
 
 dev: page
 	$(PYTHON) -m http.server 8123 --bind 127.0.0.1 --directory build/autoloader

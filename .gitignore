@@ -2,6 +2,8 @@
 *.elf
 *.bin
 *.o
+!third_party/elnino/elfldr.elf
+!third_party/elnino/pldmgr-ng_v0.7.8.elf
 
 # Generated installer registry, version and metadata
 include/file_registry.h

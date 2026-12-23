@@ -1,42 +1,111 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<title>WebKit Autoloader v[[VERSION_PLACEHOLDER]] by PLK (built [[BUILD_TIME_PLACEHOLDER]])</title>
-<body style="background:#111;color:#eee;font:24px sans-serif;margin:10%">
-<p id="status">Loading...</p>
-<script>
-(function () {
-  var version = '[[VERSION_PLACEHOLDER]]';
-  var base = '/app/[[APP_DIR_PLACEHOLDER]]/';
-
-  var match = /PlayStation 5\/(\d+\.\d+)/.exec(navigator.userAgent);
-  var params = typeof location !== 'undefined' && location.search ? new URLSearchParams(location.search) : null;
-  var fwArg = params ? params.get('fw') : null;
-  if (!match && fwArg) {
-    match = ['PlayStation 5/' + fwArg, fwArg];
-  }
-  var fw = match ? parseFloat(match[1]) : 0;
-
-  if (match && (fw < 3.00 || fw > 13.60)) {
-    var statusEl = document.getElementById('status');
-    if (match[1] === '14.22' || match[1] === '14.23') {
-      statusEl.innerHTML = 'Unsupported firmware ' + match[1] +
-        '. Covered by <a href="https://breadjs.github.io/elnino/" style="color:#9cf">ElNino</a> instead.';
-    } else {
-      statusEl.textContent = 'Unsupported firmware ' + match[1] + '.';
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ElNino Autoloader v[[VERSION_PLACEHOLDER]] by Codex (built [[BUILD_TIME_PLACEHOLDER]])</title>
+  <style>
+    :root {
+      --bg:#05060a; --panel:#0b0e16; --panel-border:rgba(255,255,255,.09);
+      --text:#e7ebf3; --text-dim:#7d899d; --text-dimmer:#4b5568;
+      --accent:#38bdf8; --accent-glow:rgba(56,189,248,.45);
+      --success:#34d399; --success-glow:rgba(52,211,153,.45);
+      --error:#f87171; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+      --sans:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
     }
-    return;
-  }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html,body { height:100%; }
+    body { font-family:var(--sans); background:var(--bg); color:var(--text); display:flex; align-items:center; justify-content:center; min-height:100%; overflow:hidden; position:relative; }
+    .bg-grid { position:fixed; inset:0; z-index:0; pointer-events:none; background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px); background-size:34px 34px; mask-image:radial-gradient(circle at 60% 40%,#000 0%,transparent 72%); }
+    .bg-scan { position:fixed; left:0; right:0; height:22vh; top:-22vh; z-index:0; pointer-events:none; background:linear-gradient(rgba(56,189,248,0),rgba(56,189,248,.05),rgba(56,189,248,0)); animation:scan 9s linear infinite; }
+    @keyframes scan { 0% { transform:translateY(0); } 100% { transform:translateY(560%); } }
+    main { position:relative; z-index:1; width:100%; max-width:27rem; padding:1.75rem 1.9rem 1.9rem; border-radius:10px; background:var(--panel); border:1px solid var(--panel-border); box-shadow:0 24px 60px rgba(0,0,0,.55); overflow:hidden; animation:panelIn .45s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes panelIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    main::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--accent); box-shadow:0 0 10px var(--accent-glow); }
+    main.ready::before { background:var(--success); box-shadow:0 0 10px var(--success-glow); }
+    main.error::before { background:var(--error); box-shadow:0 0 10px rgba(248,113,113,.45); }
+    .kicker { display:flex; align-items:center; gap:.5rem; font-family:var(--mono); font-size:.66rem; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--text-dimmer); margin-bottom:1.4rem; }
+    .kicker .dot { width:.5rem; height:.5rem; border-radius:50%; background:var(--accent); box-shadow:0 0 6px var(--accent-glow); flex-shrink:0; }
+    main.ready .kicker .dot { background:var(--success); box-shadow:0 0 6px var(--success-glow); }
+    main.error .kicker .dot { background:var(--error); box-shadow:0 0 6px rgba(248,113,113,.45); }
+    .kicker b { color:var(--text-dim); font-weight:600; }
+    #status { font-size:1.3rem; font-weight:700; letter-spacing:-.01em; color:var(--text); margin-bottom:.4rem; }
+    #status.success { color:var(--success); } #status.error { color:var(--error); }
+    #detail { font-size:.92rem; line-height:1.55; color:var(--text-dim); }
+    .meta { display:flex; justify-content:space-between; margin-top:1.35rem; padding-top:.8rem; border-top:1px solid rgba(255,255,255,.07); font-family:var(--mono); font-size:.68rem; letter-spacing:.08em; color:var(--text-dimmer); }
+    .meta strong { color:var(--success); font-weight:600; }
+    #autoButton { display:block; margin-top:1.25rem; width:100%; font-family:var(--sans); font-size:.92rem; font-weight:700; padding:.75rem 1rem; border-radius:7px; cursor:pointer; color:var(--success); background:rgba(52,211,153,.08); border:1px solid rgba(52,211,153,.4); transition:background-color .15s,transform .1s; text-align:left; }
+    #autoButton:hover { background:rgba(52,211,153,.15); } #autoButton:active { transform:scale(.98); } #autoButton::after { content:'  \203A'; float:right; }
+    .offline { display:flex; justify-content:space-between; margin-top:1rem; color:var(--text-dimmer); font-family:var(--mono); font-size:.62rem; letter-spacing:.08em; }
+    .credits { margin-top:1.2rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,.07); color:var(--text-dimmer); font:.58rem/1.7 var(--mono); }
+    .credits a { color:var(--text-dim); text-decoration:none; border-bottom:1px solid rgba(56,189,248,.35); }
+    .credits strong { color:var(--text-dim); font-weight:600; }
+    #footer { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); color:var(--text-dimmer); font-family:var(--mono); font-size:.62rem; letter-spacing:.06em; white-space:nowrap; }
+    [hidden] { display:none !important; }
+    @media (max-width:680px) { body { height:auto; min-height:100%; padding:1rem 0 3rem; } main { margin:1rem; } #footer { position:static; transform:none; text-align:center; padding:1rem; white-space:normal; } }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div><div class="bg-scan"></div>
+  <main id="panel">
+    <div class="kicker"><span class="dot"></span><b>ELNINO AUTOLOADER</b> // LAUNCHER</div>
+    <p id="status">Loading...</p>
+    <p id="detail"></p>
+    <div class="meta"><strong>CACHED</strong><span>14.22 / 14.23</span></div>
+    <div id="actions" hidden><button id="autoButton" type="button">ElNino + Auto Payload Manager</button></div>
+    <div class="offline"><span>OFFLINE</span><span>LOCAL LAUNCHER</span></div>
+    <div class="credits" aria-label="Credits"><div>CHAIN <a href="https://github.com/BreadJS/elnino">BreadJS</a> + <strong>Ascend</strong></div><div>ORIGINAL <a href="https://github.com/itsPLK/ps5-webkit-autoloader">PLK WebKit Autoloader</a></div><div><strong>SSN</strong> · <strong>TFujiwara</strong> · <strong>discodrew</strong> · <strong>UnknownLabs community</strong></div><div>BUILT BY <strong>Codex</strong> + <strong>HoLaS</strong></div></div>
+  </main>
+  <footer id="footer">ElNino Autoloader v[[VERSION_PLACEHOLDER]] by Codex (built [[BUILD_TIME_PLACEHOLDER]])</footer>
+  <script>
+  (function () {
+    var version = '[[VERSION_PLACEHOLDER]]';
+    var base = '/app/[[APP_DIR_PLACEHOLDER]]/';
+    var panel = document.getElementById('panel');
+    var status = document.getElementById('status');
+    var detail = document.getElementById('detail');
+    var actions = document.getElementById('actions');
+    var autoButton = document.getElementById('autoButton');
+    var match = /PlayStation 5\/(\d+\.\d+)/.exec(navigator.userAgent);
+    var params = typeof location !== 'undefined' && location.search ? new URLSearchParams(location.search) : null;
+    var fwArg = params ? params.get('fw') : null;
+    if (!match && fwArg) match = ['PlayStation 5/' + fwArg, fwArg];
 
-  fetch(base + '__complete__').then(function (r) { return r.text(); }).then(function (marker) {
-    if (marker.trim() !== version) throw new Error('Cache incomplete');
-    var target = base + 'index.html';
-    if (fwArg) target += '?fw=' + encodeURIComponent(fwArg);
-    location.replace(target);
-  }).catch(function () {
-    document.getElementById('status').textContent = 'Cache incomplete. Run the installer again.';
-  });
-})();
-</script>
+    function unsupported(versionText) {
+      panel.className = 'error';
+      status.className = 'error';
+      status.textContent = 'Unsupported firmware ' + versionText;
+      detail.textContent = 'Supported firmware: 14.22 / 14.23.';
+    }
+
+    if (match && match[1] !== '14.22' && match[1] !== '14.23') {
+      unsupported(match[1]);
+      return;
+    }
+
+    if (match) {
+      panel.className = 'ready';
+      status.className = 'success';
+      status.textContent = 'ELNINO + PAYLOAD MANAGER';
+      detail.textContent = 'Start the chain';
+      actions.hidden = false;
+      autoButton.onclick = function () { location.replace('/elnino/index.html?auto=pldmgr'); };
+      autoButton.focus();
+      return;
+    }
+
+    fetch(base + '__complete__').then(function (response) { return response.text(); }).then(function (marker) {
+      if (marker.trim() !== version) throw new Error('Cache incomplete');
+      var target = base + 'index.html';
+      if (fwArg) target += '?fw=' + encodeURIComponent(fwArg);
+      location.replace(target);
+    }).catch(function () {
+      panel.className = 'error';
+      status.className = 'error';
+      status.textContent = 'Cache incomplete.';
+      detail.textContent = 'Run the installer again.';
+    });
+  }());
+  </script>
 </body>
 </html>

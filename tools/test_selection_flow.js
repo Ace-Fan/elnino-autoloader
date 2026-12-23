@@ -80,7 +80,14 @@ function loadPointer(options) {
   const code = html.match(/<script>([\s\S]*?)<\/script>/)[1]
     .replaceAll('[[VERSION_PLACEHOLDER]]', 'test-version')
     .replaceAll('[[APP_DIR_PLACEHOLDER]]', 'test-version');
-  const nodes = { status: { textContent: '' } };
+  const nodes = {
+    status: { textContent: '' },
+    elfldrStatus: { textContent: '' },
+    actions: { hidden: true },
+    elninoButton: { onclick: null },
+    loadButton: { onclick: null },
+    managerButton: { hidden: false, onclick: null },
+  };
   const saved = new Map(Object.entries(options.seed || {}));
   let target;
   const sandbox = {
@@ -91,6 +98,23 @@ function loadPointer(options) {
     },
     localStorage: { getItem: key => (saved.has(key) ? saved.get(key) : null) },
     location: { search: options.search || '', replace: path => { target = path; } },
+    setTimeout: () => 0,
+    clearTimeout: () => {},
+    Image: function () {
+      let source = '';
+      this.onload = null;
+      this.onerror = null;
+      Object.defineProperty(this, 'src', {
+        set(value) {
+          source = value;
+          Promise.resolve().then(() => {
+            if (options.pldmgr) this.onload && this.onload();
+            else this.onerror && this.onerror();
+          });
+        },
+        get() { return source; },
+      });
+    },
     fetch: async () => ({ text: async () => (options.incomplete ? 'wrong' : 'test-version') }),
   };
   sandbox.window = sandbox;
@@ -157,6 +181,25 @@ function testSelectExploit() {
     assert.match(bad.nodes.status.textContent, /Unsupported/);
   }
 
+  for (const fw of ['14.22', '14.23']) {
+    const pElnino = loadPointer({ fw });
+    await flush();
+    assert.equal(pElnino.target(), undefined, fw + ' pointer must wait for the ElNino button');
+    pElnino.nodes.elninoButton.onclick();
+    assert.equal(pElnino.target(), '/elnino/index.html', fw + ' button must open the cached ElNino mirror');
+    pElnino.nodes.loadButton.onclick();
+    assert.equal(pElnino.target(), '/elnino/index.html?load=pldmgr', fw + ' load button must request Payload Manager handoff');
+  }
+
+  for (const fw of ['14.22', '14.23']) {
+    const pManager = loadPointer({ fw, pldmgr: true });
+    await flush();
+    assert.equal(pManager.target(), undefined, fw + ' pointer must not redirect automatically');
+    assert.equal(pManager.nodes.managerButton.hidden, false, fw + ': must show Payload Manager button');
+    pManager.nodes.managerButton.onclick();
+    assert.equal(pManager.target(), 'http://127.0.0.1:8084/', fw + ': manager button must open Payload Manager');
+  }
+
   const incomplete = loadPointer({ fw: '11.00', incomplete: true });
   await flush();
   assert.equal(incomplete.target(), undefined, 'Incomplete cache must not redirect');
@@ -211,6 +254,7 @@ function testSelectExploit() {
     if (typeof run === 'function') await run(api);
     assert.equal(api.executed.length, 0, 'Must not execute any sub-payload if elfldr is running');
     assert(api.logs.some(l => l.msg.includes('ELF loader is already active')));
+    assert(api.logs.some(l => l.msg.includes('PS5 is already jailbroken')));
   }
 
   // Flow B: Process is already root / jailbroken -> skips exploit and autoload
@@ -220,6 +264,7 @@ function testSelectExploit() {
     if (typeof run === 'function') await run(api);
     assert.equal(api.executed.length, 0, 'Must not execute any sub-payload if already jailbroken');
     assert(api.logs.some(l => l.msg.includes('Process is already jailbroken')));
+    assert(api.logs.some(l => l.msg.includes('PS5 is already jailbroken')));
   }
 
   // Flow C: Neither -> executes Relapse, then autoload.js.
@@ -266,6 +311,12 @@ function testSelectExploit() {
   assert(!makefile.includes('build/autoloader/$$chain.html'),
     'Makefile should not build separate chain pages');
 
+  // The 14.22/14.23 ElNino mirror only sends Payload Manager for an explicit
+  // landing-page request.
+  const elninoMain = fs.readFileSync('third_party/elnino/src/main.js', 'utf8');
+  assert(elninoMain.includes("if (load_payload_manager) await load_script('src/post-jailbreak.js');"));
+  assert(elninoMain.includes('if (load_payload_manager) await post_jailbreak_handoff();'));
+
   // Generated frontend/dist may belong to an older build. The modular staging
   // test constructs a clean tree and verifies the Wobkot Relapse asset.
 
@@ -278,7 +329,7 @@ function testSelectExploit() {
     'the server must not keep a remembered choice');
   for (const present of [
     'static int firmware_supported(struct MHD_Connection *conn) {',
-    'return fw >= 3.00f && fw <= 13.60f;',
+    'return (fw >= 3.00f && fw <= 13.60f) || fw == 14.22f || fw == 14.23f;',
     'int cache_allowed = firmware_supported(conn);',
     'if (entry_page && !cache_allowed) {',
   ]) {

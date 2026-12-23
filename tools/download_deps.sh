@@ -147,5 +147,15 @@ fi
 ELFLDR_TAG="${ELFLDR_TAG:-$(git -C "$ELFLDR_SUBMODULE" describe --tags --always 2>/dev/null || echo v0.27-b57d0e9)}"
 PAYLOAD_TAG="${PAYLOAD_TAG:-$(git -C "$PAYLOAD_SUBMODULE" describe --tags --always 2>/dev/null || echo v0.1.6-e7093cd)}"
 
-download_release "$ELFLDR_REPO" "$ELFLDR_TAG" "$ELFLDR_DEST"
+# Prefer the locally built elfldr variant. It includes the HTTP POST handoff
+# used by the offline landing page and avoids replacing it with the upstream
+# release asset during a normal build.
+if [ -f "$ELFLDR_SUBMODULE/elfldr-ps5.elf" ]; then
+    mkdir -p "$(dirname "$ELFLDR_DEST")"
+    cp "$ELFLDR_SUBMODULE/elfldr-ps5.elf" "$ELFLDR_DEST"
+    printf 'local-patched %s\n' "$(sha256sum "$ELFLDR_DEST" | awk '{print $1}')" > "$ELFLDR_DEST.sha256"
+    echo "Using locally built patched elfldr: $ELFLDR_DEST"
+else
+    download_release "$ELFLDR_REPO" "$ELFLDR_TAG" "$ELFLDR_DEST"
+fi
 download_release "$PAYLOAD_REPO" "$PAYLOAD_TAG" "$PAYLOAD_DEST"
