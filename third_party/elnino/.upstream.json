@@ -1,0 +1,23 @@
+{
+  "repo": "BreadJS/elnino",
+  "ref": "main",
+  "sha": "d4d069df6a87c93348f87028e94632df291490c2",
+  "committed_at": "2026-12-24T20:01:06Z",
+  "commit_message": "docs: Add 14.42 to the supported firmware table",
+  "synced_at": "2026-12-24T21:40:45Z",
+  "firmwares": [
+    "14.00",
+    "14.10",
+    "14.20",
+    "14.22",
+    "14.23",
+    "14.40",
+    "14.42"
+  ],
+  "supported_range": "14.00-14.42",
+  "local_patches": [
+    "index.html",
+    "src/main.js",
+    "src/post-jailbreak.js"
+  ]
+}

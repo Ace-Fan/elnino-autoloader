@@ -4,9 +4,47 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Credits
+* Fixes by **Kris/songwufan**: 14.40/14.42 firmware support, offline Payload
+  Manager NG handoff through `elfldr`'s `?uri=file://` endpoint, and the
+  14.40+ firmware patch for Payload Manager NG v0.7.8. Attribution added to
+  the browser titles, page credits/footers and the Payload Manager NG UI.
+
 ### Changed
+* ElNino page title now reads `PS5 14.40 / 14.42 FontRanges native bootstrap`
+  instead of upstream's outdated `14.22 / 14.23` (kept in place by the sync tool).
+* Synced with `amrly02/elnino-autoloader` v0.6 (`405de78`): `main.js` now detects
+  an already-jailbroken console (8084 running) and shows a 3-second handoff
+  countdown. Upstream's `elfldr.elf` POST patch was **not** adopted: its binary
+  only recognises firmware 14.20-14.23 (it removes ElNino's 14.40-14.42 branch),
+  so the fork keeps ElNino's `d4d069d` elfldr and the proven offline
+  `?uri=file:///data/elnino/pldmgr.elf` handoff.
+
+### Added
+* `tools/sync_elnino_upstream.py` plus `make sync-elnino`, `make sync-elnino-check`
+  and `make sync-elnino-status` to mirror `BreadJS/elnino` on demand (any
+  branch, tag or commit SHA), preserve the local AppCache patches, record the
+  pinned upstream commit in `third_party/elnino/.upstream.json` and update all
+  firmware gates automatically.
+* `.github/workflows/sync-elnino.yml` for daily upstream checks, manual sync
+  dispatch and pull requests with test verification.
+
+### Dependencies
+* Updated vendored ElNino to upstream `main`
+  ([`3a15add`](https://github.com/BreadJS/elnino/tree/3a15add)), adding firmware
+  14.40 and 14.42 support and the updated 14.42 offsets. 14.40 is the latest
+  fully measured firmware; upstream currently marks 14.42 calibration as
+  uncalibrated (`calibrated: false`).
+
+### Changed
+* Automatic post-jailbreak handoff now loads **Payload Manager NG** v0.7.8
+  (`corgan2222/ps5-payload-manager`, `pldmgr-ng_v0.7.8.elf`) instead of the
+  original Payload Manager v0.6.6. NG is a drop-in fork (same process name,
+  port 8084 and data directory) that updates itself. The URL is re-applied by
+  `tools/sync_elnino_upstream.py` on every upstream sync.
+* Pointer page / installer copy now names Payload Manager NG.
 * Unsupported-firmware messaging on the installer and homescreen-pointer pages
-  now uses [ElNino](https://github.com/BreadJS/elnino) for firmware 14.00-14.40.
+  now uses [ElNino](https://github.com/BreadJS/elnino) for firmware 14.00-14.42.
   Wobkot has been fully removed; ElNino is the only exploit chain.
 
 ## [v0.9.0] - 2026-12-07

@@ -4,9 +4,11 @@
  * the cache is complete and shuts the server down).
  */
 
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <stdatomic.h>
 #include <microhttpd.h>
 
@@ -53,6 +55,57 @@ static void add_cors_headers(struct MHD_Response *resp) {
     MHD_add_response_header(resp, "Access-Control-Allow-Origin", CORS_ORIGIN);
 }
 
+/* Write one registry payload to the console filesystem so the offline
+ * post-jailbreak handoff can fall back to elfldr's ?uri=file:// endpoint. */
+static void wkal_persist_one(const char *reg_url, const char *dest_path,
+                             const char *label) {
+    const FileEntry *entry = file_registry_find(reg_url);
+    if (!entry) {
+        installer_log("[WKALI] %s stage: registry entry missing\n", label);
+        return;
+    }
+    unsigned char *buf = (unsigned char *)entry->data;
+    size_t size = entry->size;
+    unsigned char *tmp = NULL;
+    if (entry->compressed) {
+        tmp = malloc(entry->orig_size + 1);
+        if (!tmp) {
+            installer_log("[WKALI] %s stage: out of memory\n", label);
+            return;
+        }
+        unsigned long destlen = entry->orig_size;
+        unsigned long sourcelen = entry->size;
+        if (puff(tmp, &destlen, entry->data, &sourcelen) != 0) {
+            free(tmp);
+            installer_log("[WKALI] %s stage: inflate failed\n", label);
+            return;
+        }
+        buf = tmp;
+        size = destlen;
+    }
+    if (mkdir("/data", 0777) != 0 && errno != EEXIST)
+        installer_log("[WKALI] %s stage: mkdir /data errno=%d\n", label, errno);
+    if (mkdir("/data/elnino", 0777) != 0 && errno != EEXIST)
+        installer_log("[WKALI] %s stage: mkdir /data/elnino errno=%d\n", label, errno);
+    FILE *f = fopen(dest_path, "wb");
+    if (f) {
+        size_t written = fwrite(buf, 1, size, f);
+        fclose(f);
+        installer_log("[WKALI] %s staged at %s (%zu bytes)\n", label, dest_path, written);
+    } else {
+        installer_log("[WKALI] %s stage failed at %s (errno=%d)\n", label, dest_path, errno);
+    }
+    if (tmp)
+        free(tmp);
+}
+
+/* Stage the firmware-patched Payload Manager NG v0.7.8 so the offline
+ * handoff always has a local file fallback via ?uri=file://. */
+void wkal_persist_payloads(void) {
+    wkal_persist_one("/elnino/payloads/pldmgr-ng_v0.7.8.elf",
+                     "/data/elnino/pldmgr.elf", "Payload Manager NG v0.7.8");
+}
+
 static const FileEntry *registry_lookup(const char *url) {
     if (strcmp(url, ROUTE_INDEX) == 0)
         return file_registry_find(ROUTE_INDEX_HTML);
@@ -85,6 +138,10 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
     /* ── Initial call for a new request ────────────────────── */
     if (*con_cls == NULL) {
         *con_cls = (void *)1;
+        if (strcmp(url, "/logs") != 0) {
+            const char *ua = MHD_lookup_connection_value(conn, MHD_HEADER_KIND, "User-Agent");
+            installer_log("[HTTP] REQ %s %s UA=%s\n", method, url, ua ? ua : "-");
+        }
         return MHD_YES;
     }
 

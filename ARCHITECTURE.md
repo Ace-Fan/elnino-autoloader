@@ -1,6 +1,6 @@
 # ElNino Autoloader architecture
 
-This repository installs an offline homescreen app that mirrors a pinned
+This repository installs an offline homescreen app that mirrors a vendored
 [ElNino](https://github.com/BreadJS/elnino) snapshot under `/elnino/` for PS5
 firmware 14.00-14.42 and caches it whole via AppCache. It does not maintain its
 own kernel exploit; ElNino is vendored as-is under `third_party/elnino`, with
@@ -22,15 +22,19 @@ installed.
 
 ElNino's own `src/main.js` does the actual jailbreak: it detects firmware,
 loads the matching offset/calibration files, runs the WebKit exploit and
-native boot chain, and on success optionally hands off to Payload Manager when
-loaded with `?auto=pldmgr` in the URL (see `post_jailbreak_handoff()` in
+native boot chain, and on success optionally hands off to Payload Manager NG
+when loaded with `?auto=pldmgr` in the URL (see `post_jailbreak_handoff()` in
 `src/post-jailbreak.js`). That query parameter is set only by this project's
-own pointer page button, never by ElNino unconditionally.
+own pointer page button, never by ElNino unconditionally. The handoff target is
+the pinned Payload Manager NG v0.7.8 release asset
+(`corgan2222/ps5-payload-manager`); `tools/sync_elnino_upstream.py` re-applies
+that URL after every upstream sync. NG keeps the original Payload Manager's
+process name, port (8084) and data directory, and self-updates.
 
 ElNino's bundled `elfldr.elf` is replaced with this project's locally built,
 patched `ps5-elfldr` (`third_party/ps5-elfldr`), which additionally accepts a
-simple browser POST on port 9021. This lets the pointer page's button hand off
-the cached Payload Manager ELF without re-running the jailbreak chain.
+simple browser POST on port 9021, letting the pointer's handoff load
+Payload Manager NG through elfldr without re-running the jailbreak chain.
 
 The installation and dispatch flow is fully automated:
 
@@ -44,7 +48,8 @@ The installation and dispatch flow is fully automated:
    calls `/install` to create the homescreen shortcut.
 5. On subsequent launches from the homescreen, the pointer page
    (`/app/index.html`) shows a button that opens the cached `/elnino/index.html`
-   with `?auto=pldmgr`, starting the jailbreak and then Payload Manager offline.
+   with `?auto=pldmgr`, starting the jailbreak and then loading Payload
+   Manager NG (fetched by elfldr, so the PS5 needs network for the handoff).
 
 The server's only selection logic is deciding per request whether to include
 the `manifest="/cache.appcache"` attribute on `/index.html`. It stores no
@@ -106,6 +111,40 @@ unsupported, stopping AppCache before it begins.
 `SIMULATE=1|2` and `tools/build_cache_corruption_test_elfs.sh` are available
 for hardware testing of failed-cache repair.
 
+## Upstream sync
+
+`third_party/elnino` is a vendored snapshot of `BreadJS/elnino`, not a git
+submodule, because AppCache needs the exact files served by the installer and
+the mirror carries two local patches. `third_party/elnino/.upstream.json`
+records the upstream repo, ref, commit SHA, commit date, firmware list and sync
+time.
+
+`tools/sync_elnino_upstream.py` (exposed as `make sync-elnino`,
+`make sync-elnino-check`, `make sync-elnino-status`) refreshes the mirror from a
+GitHub tarball for any branch, tag or commit SHA:
+
+1. Read `src/firmware/supported.js` from the upstream snapshot to get the
+   authoritative firmware list.
+2. Re-apply the local AppCache patches that strip `?v=<timestamp>` query
+   strings from `index.html` and `src/main.js`; failing to match aborts the
+   sync rather than shipping an offline-broken mirror.
+3. Replace `third_party/elnino` atomically (with rollback on failure) and write
+   `.upstream.json`.
+4. Update the firmware floor/ceiling and supported/unsupported test lists in
+   the controlled fence files (`src/http_server.c`, installer and pointer
+   pages, `tools/test_installer.js`, Makefile, docs and previews) when the
+   upstream range changes.
+
+The vendored copy follows upstream `main` (currently `aa34343`, firmware
+14.00-14.42); upstream marks 14.42 as a probe placeholder while 14.40 is the
+latest fully measured firmware. Running `make sync-elnino` follows main whenever
+upstream adds firmware, extending the gates to any new version automatically
+(pin a specific ref with `ELNINO_UPSTREAM_REF` only when a deliberate pin is
+wanted). `.github/workflows/sync-elnino.yml` runs the check daily and on manual
+dispatch, syncs and runs `node tools/test_installer.js` and
+`python3 tools/test_sync_upstream.py`, then opens a PR. Setting the repository
+variable `ELNINO_UPSTREAM_REF` pins scheduled runs to a chosen ref.
+
 ## Verification
 
 `make test-native` runs remote-loader's common native helper tests on Linux
@@ -121,8 +160,9 @@ events, the marker gate, immediate automatic caching on supported firmware,
 that unsupported firmware (including firmware outside ElNino's 14.00-14.42
 range) is gated and rejected, error handling, repair confirmation, the
 pointer's launcher button, and that ElNino's own `main.js` gates the Payload
-Manager handoff on an explicit `?auto=pldmgr` request rather than running it
-unconditionally. `SIMULATE=1|2` builds and
+Manager NG handoff on an explicit `?auto=pldmgr` request rather than running it
+unconditionally. `tools/test_sync_upstream.py` also asserts the handoff URL
+stays pinned to Payload Manager NG across upstream syncs. `SIMULATE=1|2` builds and
 `tools/build_cache_corruption_test_elfs.sh` cover failed-cache repair.
 
 None of this can establish exploit reliability; that needs a PS5 hardware run.

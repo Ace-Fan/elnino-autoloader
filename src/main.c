@@ -71,6 +71,8 @@ extern int sceNetCtlInit();
 extern int sceUserServiceInitialize(void *);
 extern int sceUserServiceGetForegroundUser(int *);
 
+void wkal_persist_payloads(void);
+
 __attribute__((used)) volatile const char wkali_version_sig[] =
     "WKALI_VER:" WKAL_FULL_VERSION;
 
@@ -106,6 +108,10 @@ int main(void) {
     } else {
         installer_log("[WKALI] sceUserServiceInitialize failed: 0x%08X\n", err);
     }
+
+    /* Stage the Payload Manager NG binary on disk as a fallback for the
+     * offline post-jailbreak handoff (elfldr ?uri=file:///data/elnino/pldmgr.elf). */
+    wkal_persist_payloads();
 
     /* The homescreen app is installed/updated only AFTER the browser has
      * finished caching (via the /install route), so a shortcut is never

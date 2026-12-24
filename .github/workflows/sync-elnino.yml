@@ -1,0 +1,64 @@
+name: Sync ElNino upstream
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Upstream BreadJS/elnino ref (branch, tag or commit SHA)
+        required: false
+        type: string
+  schedule:
+    - cron: '17 3 * * *'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check upstream
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          REF="${{ inputs.ref || vars.ELNINO_UPSTREAM_REF || 'main' }}"
+          echo "Using upstream ref: $REF"
+          python3 tools/sync_elnino_upstream.py check --ref "$REF" --json > /tmp/upstream.json
+          cat /tmp/upstream.json
+          echo "status=$(python3 -c 'import json; print(json.load(open("/tmp/upstream.json"))["status"])')" >> "$GITHUB_OUTPUT"
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+
+      - name: Sync and verify
+        if: steps.check.outputs.status != 'up-to-date'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 tools/sync_elnino_upstream.py sync --ref "${{ steps.check.outputs.ref }}"
+          node tools/test_installer.js
+
+      - name: Create pull request
+        if: steps.check.outputs.status != 'up-to-date'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "Sync ElNino upstream (${{ steps.check.outputs.ref }})"
+          title: "chore: sync ElNino upstream"
+          body: |
+            Automated sync from `BreadJS/elnino` (ref `${{ steps.check.outputs.ref }}`).
+
+            - Refreshes the offline `third_party/elnino` mirror and preserves the local AppCache patches
+            - Updates the autoloader's firmware gates to match upstream's supported list
+            - Verified with `node tools/test_installer.js`
+          branch: chore/sync-elnino-upstream
+          delete-branch: true

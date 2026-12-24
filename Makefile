@@ -2,7 +2,10 @@
 PYTHON := python3
 LOADER ?= $(if $(wildcard third_party/ps5-webkit-remote-loader/installer/common/common.mk),third_party/ps5-webkit-remote-loader,../..)
 INSTALLER_COMMON := $(LOADER)/installer/common
+# Keep sync/test targets usable before submodules are initialized.
+ifneq ($(wildcard $(INSTALLER_COMMON)/common.mk),)
 include $(INSTALLER_COMMON)/common.mk
+endif
 SDK := /opt/ps5-payload-sdk
 CC := $(SDK)/bin/prospero-clang
 STRIP := $(SDK)/bin/prospero-strip
@@ -28,6 +31,7 @@ REGISTRY := include/file_registry.h include/file_registry.c
 ICONS := assets/icon0.png assets/icon.ico
 INSTALLER_LOGO := frontend/installer-page/logo.svg
 ELNINO_DIR ?= third_party/elnino
+ELNINO_UPSTREAM_REF ?= main
 
 # Optional cache-repair hardware test builds; use make clean all when changing.
 SIMULATE ?= 0
@@ -45,6 +49,18 @@ print-version:
 
 test:
 	node tools/test_installer.js
+	$(PYTHON) tools/test_sync_upstream.py
+
+# Keep third_party/elnino in sync with BreadJS/elnino. Default 'main' follows
+# upstream; pin to a tested commit with REF=<sha> if needed.
+sync-elnino:
+	$(PYTHON) tools/sync_elnino_upstream.py sync --ref $(ELNINO_UPSTREAM_REF)
+
+sync-elnino-check:
+	$(PYTHON) tools/sync_elnino_upstream.py check --ref $(ELNINO_UPSTREAM_REF)
+
+sync-elnino-status:
+	$(PYTHON) tools/sync_elnino_upstream.py status
 
 # Run on Linux or in the SDK container; PS5 services are stubbed.
 test-native:
@@ -78,7 +94,7 @@ build-patched-elfldr: third_party/ps5-elfldr/elfldr-ps5.elf
 third_party/ps5-elfldr/elfldr-ps5.elf:
 	$(MAKE) -C third_party/ps5-elfldr PS5_PAYLOAD_SDK=$(SDK)
 
-registry: version build-patched-elfldr $(INSTALLER_LOGO)
+registry: version $(INSTALLER_LOGO)
 	rm -rf $(STAGE)
 	@mkdir -p $(STAGE)/app
 	@test -f $(ELNINO_DIR)/index.html || (echo "Missing ElNino mirror: $(ELNINO_DIR)" >&2; exit 1)
@@ -86,12 +102,13 @@ registry: version build-patched-elfldr $(INSTALLER_LOGO)
 	cp frontend/pointer/index.html $(STAGE)/app/index.html
 	@mkdir -p $(STAGE)/elnino
 	cp -R $(ELNINO_DIR)/. $(STAGE)/elnino/
-	# ElNino's listener must understand the browser POST handoff as well.
-	cp build/deps/elfldr.elf $(STAGE)/elnino/elfldr.elf
+	@mkdir -p $(STAGE)/elnino/payloads
+	cp -R payloads/. $(STAGE)/elnino/payloads/
 	@echo "$(BUILD_VERSION)" > $(STAGE)/VERSION
 	$(PYTHON) tools/gen_file_registry.py $(STAGE) $(word 1,$(REGISTRY)) $(word 2,$(REGISTRY))
 
 $(ELF): registry icons $(SRCS) $(wildcard include/*.h) $(INSTALLER_COMMON_HEADERS)
+	@test -f $(INSTALLER_COMMON)/common.mk || (echo "Initialize submodules first: git submodule update --init --recursive" >&2; exit 1)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(SRCS) include/file_registry.c $(LIBS)
 	$(STRIP) $@
 
@@ -102,4 +119,4 @@ clean:
 	rm -rf $(STAGE) build
 	rm -f $(ELF) $(REGISTRY) include/wkali_version.h
 
-.PHONY: all version print-version test test-native icons regen-icons build-patched-elfldr registry dev clean
+.PHONY: all version print-version test test-native sync-elnino sync-elnino-check sync-elnino-status icons regen-icons build-patched-elfldr registry dev clean
