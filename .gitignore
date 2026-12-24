@@ -11,10 +11,14 @@ include/file_registry.c
 include/.file_registry.stamp
 include/wkali_version.h
 assets/param.json
-assets/icon0.png
-assets/icon.ico
 frontend/installer-page/logo.svg
 frontend/dist/
+
+# assets/icon0.png and assets/icon.ico are committed on purpose: they are
+# rendered from assets/elnino-shortcut-logo.webp via `make regen-icons`,
+# which needs Pillow, not installed in the SDK Docker image used for CI
+# release builds. Regenerate and commit them by hand after the artwork
+# changes; the normal build only creates them if they are missing.
 
 # Build inputs and packaging outputs
 build/
