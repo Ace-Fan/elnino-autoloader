@@ -16,14 +16,10 @@ assets/icon.ico
 frontend/installer-page/logo.svg
 frontend/dist/
 
-# Build inputs, standalone HTML, host and packaging outputs
+# Build inputs and packaging outputs
 build/
 dist/
-webkit-autoloader-host.py
-webkit-autoloader-host_v*.py
-webkit-autoloader-host.exe
-webkit-autoloader-host_v*.exe
-webkit-autoloader-host.spec
+webkit-autoloader-installer_v*.elf
 
 # OS / Python / logs / local references
 .DS_Store

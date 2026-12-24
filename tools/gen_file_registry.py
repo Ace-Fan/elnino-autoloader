@@ -115,11 +115,7 @@ def compress_entry(data):
 
 
 def build_manifest(files, version, build_time, app_dir, pointer_path, marker_path):
-    """Cache the app, the stable pointer, then the version marker.
-
-    The autoloader is packaged as one modular Wobkot application directory.
-    autoloader.js retains the runtime selection boundary.
-    """
+    """Cache the app, the stable pointer, then the version marker."""
     lines = [
         "CACHE MANIFEST",
         f"# WebKit Autoloader v{version} by PLK (built {build_time}) - "

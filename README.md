@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">PS5 WebKit Autoloader</h1>
 &nbsp;
-<p align="center">Automatically loads the WebKit exploit and your elf payloads.<br>Supports Wobkot firmwares <b>3.00&ndash;13.60</b> and the cached ElNino path on <b>14.22/14.23</b>.</p>
+<p align="center">Automatically loads the WebKit exploit and your elf payloads.<br>Supports the cached ElNino path on PS5 firmware <b>14.00&ndash;14.23</b>.</p>
 
 <p align="center">
     <b>Other Autoloaders:</b><br>
@@ -18,30 +18,20 @@ WebKit exploits are usually loaded by pointing your PS5's DNS at some server hos
 
 This autoloader does it differently:
 
-- **Fully offline, no third-party DNS.** After a one-time install from your PC, everything is served straight from your PS5. The ElNino site is mirrored into the cache for firmware 14.22/14.23, so those launches do not depend on GitHub Pages being reachable.
-- **One-time setup, then a homescreen shortcut.** Once it's installed, you don't need a PC or the internet — just launch "WebKit Autoloader" from the homescreen and you're done.
+- **Fully offline after a one-time install.** The [ElNino](https://github.com/BreadJS/elnino) site is mirrored into the cache, so after the install everything is served straight from your PS5 and does not depend on GitHub Pages being reachable.
+- **One-time setup, then a homescreen shortcut.** Once it's installed, you don't need the internet for ElNino itself — just launch "WebKit Autoloader" from the homescreen and you're done.
 - **Payloads loaded the way you already know.** After the exploit chain runs, your payloads are sent just like in [Y2JB](https://github.com/itsPLK/ps5-y2jb-autoloader) / [BD-JB](https://github.com/itsPLK/ps5-bdjb-autoloader) / [Lua](https://github.com/itsPLK/ps5-lua-autoloader) autoloaders — via **Payload Manager**, or a custom `autoload.txt`.
 
 
 ## Setup Instructions
 
-There are two ways to set up the autoloader, depending on whether you're already jailbroken.
+This project only caches and launches ElNino; it does not include its own jailbreak chain. You need `elfldr` running at least once before you can load the installer ELF.
 
-### Already jailbroken? Just load the installer ELF
-
-1. Download `webkit-autoloader-installer_vX.Y.Z.elf` from the [Releases](https://github.com/itsPLK/ps5-webkit-autoloader/releases) page.
-2. Send it to your PS5 with `elfldr`, or launch it from Payload Manager.
-3. The installer opens the browser to cache the autoloader page, creates the **WebKit Autoloader** app on the homescreen, and exits.
-4. **Reboot once**, then launch **WebKit Autoloader** from the homescreen.
-
-### Not jailbroken yet
-
-If you aren't jailbroken yet, you'll need to host the exploit locally on your PC for the initial setup:
-
-1. Download `webkit-autoloader-host.py` (or the `.exe`) from the [Releases](https://github.com/itsPLK/ps5-webkit-autoloader/releases) and run it on a PC on your network.
-2. On your PS5, set your network's DNS server to your PC's IP address.
-3. Open the **User's Guide** from Settings to run the installer, which adds the **WebKit Autoloader** app to your homescreen.
-4. **Reboot once**, then launch **WebKit Autoloader** from the homescreen.
+1. Jailbreak once with [ElNino](https://github.com/BreadJS/elnino) the normal way (point your PS5's DNS at `45.56.67.85` and open the browser), until Payload Manager or `elfldr` is reachable.
+2. Download `webkit-autoloader-installer_vX.Y.Z.elf` from the [Releases](https://github.com/itsPLK/ps5-webkit-autoloader/releases) page.
+3. Send it to your PS5 with `elfldr`, or launch it from Payload Manager.
+4. The installer opens the browser to cache ElNino and Payload Manager offline, creates the **WebKit Autoloader** app on the homescreen, and exits.
+5. **Reboot once**, then launch **WebKit Autoloader** from the homescreen. From then on it starts the jailbreak offline, with no DNS trick needed.
 
 ## How to Use
 
@@ -51,8 +41,9 @@ There are two ways to configure payloads:
 
 If no `autoload.txt` config is found, open **[Payload Manager](https://github.com/itsPLK/ps5-payload-manager)** manually from the landing page or load it through your normal ELF loader.
 
-On PS5 firmware 14.22/14.23, the homescreen shortcut opens a landing page with
-buttons for the locally cached ElNino page and Payload Manager.
+The homescreen shortcut opens a landing page with a button that starts the
+cached ElNino chain and automatically hands off to Payload Manager once it
+succeeds.
 
 > **Note:** Payload Manager also has its own built-in autoload feature, which lets you configure payloads to load automatically on startup — all managed through its web UI. This is separate from the `autoload.txt` mechanism described below.
 
@@ -110,19 +101,17 @@ etaHEN.elf
 
 ## For developers
 
-If you want to create or test your own WebKit payloads, check out [ps5-webkit-remote-loader](https://github.com/itsPLK/ps5-webkit-remote-loader), which this project is based on. It lets you send and run JavaScript payloads directly over the network on port 9027.
+If you want to create or test your own WebKit payloads, check out [ps5-webkit-remote-loader](https://github.com/itsPLK/ps5-webkit-remote-loader), which this project is based on for its shared native installer code (AppCache staging, homescreen shortcut, logging).
 
-Build both release artifacts with `./build_release.sh` (Docker required). The modular
-page uses remote-loader's vendored Wobkot userland and Relapse on all supported
-firmwares. `autoloader.js` remains the first payload and owns
-exploit dispatch; `autoload.js` is executed last, after Relapse has started elfldr.
+Build the release artifact with `./build_release.sh` (Docker required). [ElNino](https://github.com/BreadJS/elnino)
+is vendored under `third_party/elnino` and mirrored into AppCache as-is; this
+project does not maintain its own kernel exploit.
 Run `make test` for the local checks and `make dev` for a local preview.
 See [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Credits
 
-* **[ufm42](https://github.com/ufm42)** — [Wobkot](https://github.com/ufm42/wobkot), the active userland, ROP, and Relapse base
-* **[soniciso1](https://github.com/soniciso1)**, **[ntfargo](https://github.com/ntfargo)** & contributors — [Relapse](https://github.com/soniciso1/relapse)
+* **[BreadJS](https://github.com/BreadJS)** & **Ascend** — [ElNino](https://github.com/BreadJS/elnino), the jailbreak chain this project caches and launches
 * **[john-tornblom](https://github.com/john-tornblom)** — [ps5-payload-sdk](https://github.com/ps5-payload-dev/sdk/) and [elfldr](https://github.com/ps5-payload-dev/elfldr)
 * See [ps5-webkit-remote-loader](https://github.com/itsPLK/ps5-webkit-remote-loader) for runtime and toolchain credits.
 * Everyone else contributing to the PS5 homebrew scene.

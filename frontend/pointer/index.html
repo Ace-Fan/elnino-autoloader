@@ -59,8 +59,6 @@
   <footer id="footer">ElNino Autoloader v[[VERSION_PLACEHOLDER]] by Codex (built [[BUILD_TIME_PLACEHOLDER]])</footer>
   <script>
   (function () {
-    var version = '[[VERSION_PLACEHOLDER]]';
-    var base = '/app/[[APP_DIR_PLACEHOLDER]]/';
     var panel = document.getElementById('panel');
     var status = document.getElementById('status');
     var detail = document.getElementById('detail');
@@ -71,40 +69,27 @@
     var fwArg = params ? params.get('fw') : null;
     if (!match && fwArg) match = ['PlayStation 5/' + fwArg, fwArg];
 
-    function unsupported(versionText) {
+    var fwNum = match ? parseFloat(match[1]) : NaN;
+    // No firmware detected at all (a plain desktop preview with no ?fw= either)
+    // is treated the same as a covered firmware, matching the server's own
+    // desktop-preview allowance in firmware_supported().
+    var elninoCovered = !match || (fwNum >= 14.00 && fwNum <= 14.23);
+
+    if (match && !elninoCovered) {
       panel.className = 'error';
       status.className = 'error';
-      status.textContent = 'Unsupported firmware ' + versionText;
-      detail.textContent = 'Supported firmware: 14.22 / 14.23.';
-    }
-
-    if (match && match[1] !== '14.22' && match[1] !== '14.23') {
-      unsupported(match[1]);
+      status.textContent = 'Unsupported firmware ' + match[1];
+      detail.textContent = 'Supported firmware: 14.00-14.23.';
       return;
     }
 
-    if (match) {
-      panel.className = 'ready';
-      status.className = 'success';
-      status.textContent = 'ELNINO + PAYLOAD MANAGER';
-      detail.textContent = 'Start the chain';
-      actions.hidden = false;
-      autoButton.onclick = function () { location.replace('/elnino/index.html?auto=pldmgr'); };
-      autoButton.focus();
-      return;
-    }
-
-    fetch(base + '__complete__').then(function (response) { return response.text(); }).then(function (marker) {
-      if (marker.trim() !== version) throw new Error('Cache incomplete');
-      var target = base + 'index.html';
-      if (fwArg) target += '?fw=' + encodeURIComponent(fwArg);
-      location.replace(target);
-    }).catch(function () {
-      panel.className = 'error';
-      status.className = 'error';
-      status.textContent = 'Cache incomplete.';
-      detail.textContent = 'Run the installer again.';
-    });
+    panel.className = 'ready';
+    status.className = 'success';
+    status.textContent = 'ELNINO + PAYLOAD MANAGER';
+    detail.textContent = 'Start the chain';
+    actions.hidden = false;
+    autoButton.onclick = function () { location.replace('/elnino/index.html?auto=pldmgr'); };
+    autoButton.focus();
   }());
   </script>
 </body>
