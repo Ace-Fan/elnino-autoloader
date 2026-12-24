@@ -70,7 +70,7 @@ ElNino's own timing/tuning switches (`?timing=0`, `?wait=<ms>`, `?spin=<ms>`, `?
 - Installer page, pointer page and on-console HTTP server now accept **14.00–14.42** instead of Wobkot's 3.00–13.60.
 - Branding and identity: app name **ElNino eymenhuda's Fork**, title ID `ELNA00001`, port `18182`, process name `elna.elf`, logo from `project-logo.png` (`assets/icon0.png` is a committed 512×512 copy), version bumped to `1.0.1`.
 - ElNino page adapted for offline AppCache use (fixed `src/main.js`, no cache-busting `?v=` query strings, no remote fallback, no `boot.original.js`/`boot.js` staged).
-- `src/main.js` hands off to the bundled unified-autoloader ELF (`payloads/autoload.elf`, v0.1.8) via elfldr's `?uri=` endpoint, with `?noautoload=1`, `?autoloaddelay=<ms>` and `?autoload=<url>` diagnostics.
+- `src/main.js` hands off to the bundled unified-autoloader ELF (`payloads/autoload.elf`, v0.1.8 with Payload Manager NG v0.7.8 for 14.20–14.42) via elfldr's `?uri=` endpoint, with `?noautoload=1`, `?autoloaddelay=<ms>` and `?autoload=<url>` diagnostics.
 - Added a GitHub Actions workflow (`.github/workflows/build.yml`) that builds `installer.elf` in the PS5 payload SDK Docker image on every push to `main`, uploads it as a build artifact, and publishes `eymenhuda-elninoautoloader.elf` to the `elnino-v1.0.1` release.
 
 ## Repository layout
