@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>WebKit Autoloader v[[VERSION_PLACEHOLDER]] by PLK (built [[BUILD_TIME_PLACEHOLDER]])</title>
+<title>ElNino Autoloader v[[VERSION_PLACEHOLDER]] (built [[BUILD_TIME_PLACEHOLDER]])</title>
 <body style="background:#111;color:#eee;font:24px sans-serif;margin:10%">
 <p id="status">Loading...</p>
 <script>
@@ -17,7 +17,7 @@
   }
   var fw = match ? parseFloat(match[1]) : 0;
 
-  if (match && (fw < 3.00 || fw > 13.60)) {
+  if (match && (fw < 14.00 || fw > 14.42)) {
     document.getElementById('status').textContent = 'Unsupported firmware ' + match[1] + '.';
     return;
   }

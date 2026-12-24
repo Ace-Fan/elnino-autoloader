@@ -1,0 +1,58 @@
+name: Build ElNino Autoloader
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (with submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Build installer ELF with PS5 payload SDK
+        run: |
+          set -euo pipefail
+          docker build -t ps5-webkit-autoloader-sdk \
+            -f third_party/ps5-webkit-remote-loader/Dockerfile.sdk \
+            third_party/ps5-webkit-remote-loader
+          docker run --rm -u "$(id -u):$(id -g)" \
+            -e BUILD_TYPE=stable \
+            -v "$PWD":/src -w /src \
+            ps5-webkit-autoloader-sdk make clean all
+          ls -l installer.elf
+          file installer.elf || true
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: elnino-autoloader-installer
+          path: installer.elf
+          retention-days: 30
+
+      - name: Publish release asset
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="elnino-v1.0.0"
+          cp installer.elf elnino-autoloader-installer.elf
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "ElNino Autoloader v1.0.0" \
+              --notes "Offline ElNino WebKit autoloader installer for PS5 firmware 14.00-14.42.
+
+Install once: send the installer ELF to the PS5 via elfldr or Payload Manager. The browser caches the ElNino page, the ElNino Autoloader app appears on the homescreen, and the installer exits. Reboot once, then launch ElNino Autoloader from the homescreen.
+
+After the ElNino chain finishes, it hands off to the unified autoloader payload (ps5_autoloader/autoload.txt on USB or /data, otherwise Payload Manager)."
+          fi
+          gh release upload "$TAG" elnino-autoloader-installer.elf --clobber

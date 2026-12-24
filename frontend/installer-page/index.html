@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WebKit Autoloader Installer v[[VERSION_PLACEHOLDER]] by PLK (built [[BUILD_TIME_PLACEHOLDER]])</title>
+  <title>ElNino Autoloader Installer v[[VERSION_PLACEHOLDER]] (built [[BUILD_TIME_PLACEHOLDER]])</title>
   <style>
     * {
       margin: 0;
@@ -281,8 +281,8 @@
 
 <body>
   <main>
-    <img class="logo" src="/logo.svg" alt="WebKit Autoloader" />
-    <h1>WebKit Autoloader Installer</h1>
+    <img class="logo" src="/logo.svg" alt="ElNino Autoloader" />
+    <h1>ElNino Autoloader Installer</h1>
     <p id="status">Caching content...</p>
     <p id="detail">Please wait a moment. Do not close this page yet!</p>
 
@@ -294,7 +294,7 @@
 
   </main>
 
-  <footer id="footer">WebKit Autoloader Installer v[[VERSION_PLACEHOLDER]] by PLK (built [[BUILD_TIME_PLACEHOLDER]])<br />This project is free and open source: github.com/itsPLK/ps5-webkit-autoloader</footer>
+  <footer id="footer">ElNino Autoloader Installer v[[VERSION_PLACEHOLDER]] (built [[BUILD_TIME_PLACEHOLDER]])<br />ElNino by BreadJS, Ascend &amp; GK1899 - eymenhuda's Fork</footer>
 
   <div id="cacheCorruptOverlay" role="dialog" aria-modal="true" aria-labelledby="repairTitle" aria-describedby="repairMessage" hidden>
     <div class="card">
@@ -378,8 +378,8 @@
     match = ['PlayStation 5/' + fwArg, fwArg];
   }
   var fw = match ? parseFloat(match[1]) : 0;
-  var hasWobkot = fw >= 3.00 && fw <= 13.60;
-  var unsupported = !!match && !hasWobkot;
+  var hasElnino = fw >= 14.00 && fw <= 14.42;
+  var unsupported = !!match && !hasElnino;
 
   // offerRepair defaults to true; pass false to report a failure without
   // pointing at clearing WebKit data, which is the wrong remedy for anything
@@ -421,7 +421,7 @@
         status.textContent = 'Installed successfully';
         status.className = 'success';
         progress.className = 'success';
-        detail.textContent = 'Reboot, then open WebKit Autoloader from the homescreen. You can close this page.';
+        detail.textContent = 'Reboot, then open ElNino Autoloader from the homescreen. You can close this page.';
       })
       .catch(function (error) { fail(error.message); });
   }
@@ -446,7 +446,7 @@
   if (unsupported) {
     status.textContent = 'Unsupported firmware ' + match[1];
     status.className = 'error';
-    detail.textContent = 'Supported: 3.00–13.60 via Wobkot Relapse.';
+    detail.textContent = 'Supported: 14.00-14.42 via ElNino.';
     progress.hidden = true;
     percent.hidden = true;
     fetch('/exit').catch(function () { });

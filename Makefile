@@ -77,19 +77,15 @@ $(INSTALLER_LOGO): assets/icon.svg
 payload-deps:
 	./tools/download_deps.sh
 
-# Modular autoloader page directory carrying autoloader.js first, the Wobkot
-# Relapse exploit second, and autoload.js/target ELF last.
-page: payload-deps
+# Offline autoloader page: the self-contained ElNino frontend (PS5 14.00-14.42)
+# with its own WebKit/kernel chain and bundled elfldr; no Wobkot/remote-loader
+# runtime is staged.
+page:
 	@mkdir -p build/autoloader
-	$(PYTHON) tools/build_modular_page.py \
+	$(PYTHON) tools/build_elnino_page.py \
 	    --output-dir build/autoloader \
-	    --loader-dir $(LOADER) \
 	    --title "$(BUILD_TITLE)" \
-	    --version $(BUILD_VERSION) \
-	    --elfldr-name $(notdir $(ELFLDR_VIRTUAL)) \
-	    --elfldr-bin build/deps/elfldr.elf \
-	    --payload-name $(AUTOLOAD_PAYLOAD_VIRTUAL) \
-	    --payload-bin build/deps/autoload.elf
+	    --version $(BUILD_VERSION)
 
 registry: version page $(INSTALLER_LOGO)
 	rm -rf $(STAGE)
