@@ -1,4 +1,4 @@
-# Native installer that caches ElNino offline on PS5 firmware 14.00-14.40.
+# Native installer that caches ElNino offline on PS5 firmware 14.00-14.42.
 PYTHON := python3
 LOADER ?= $(if $(wildcard third_party/ps5-webkit-remote-loader/installer/common/common.mk),third_party/ps5-webkit-remote-loader,../..)
 INSTALLER_COMMON := $(LOADER)/installer/common

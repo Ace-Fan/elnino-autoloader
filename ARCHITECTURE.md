@@ -2,7 +2,7 @@
 
 This repository installs an offline homescreen app that mirrors a pinned
 [ElNino](https://github.com/BreadJS/elnino) snapshot under `/elnino/` for PS5
-firmware 14.00-14.40 and caches it whole via AppCache. It does not maintain its
+firmware 14.00-14.42 and caches it whole via AppCache. It does not maintain its
 own kernel exploit; ElNino is vendored as-is under `third_party/elnino`, with
 only its local elfldr replaced (see below). The native installer shares
 `third_party/ps5-webkit-remote-loader`'s installer helpers (AppCache staging,
@@ -34,7 +34,7 @@ the cached Payload Manager ELF without re-running the jailbreak chain.
 
 The installation and dispatch flow is fully automated:
 
-1. The installer page loads. On supported firmware (14.00-14.40), caching
+1. The installer page loads. On supported firmware (14.00-14.42), caching
    starts immediately without user intervention.
 2. The server withholds `manifest="/cache.appcache"` only when the requesting
    firmware is unsupported, stopping AppCache before it begins. Supported
@@ -49,7 +49,7 @@ The installation and dispatch flow is fully automated:
 The server's only selection logic is deciding per request whether to include
 the `manifest="/cache.appcache"` attribute on `/index.html`. It stores no
 selection state in memory or C variables; `firmware_supported()` in
-`src/http_server.c` is a pure firmware-range check (14.00-14.40).
+`src/http_server.c` is a pure firmware-range check (14.00-14.42).
 
 ## Build
 
@@ -75,7 +75,7 @@ script on `workflow_dispatch`.
 ## Offline installation
 
 The installer serves on `127.0.0.1:18181` only. On supported firmware
-(14.00-14.40), caching begins immediately without manual selection prompts.
+(14.00-14.42), caching begins immediately without manual selection prompts.
 The page displays AppCache download progress and calls `/install` once caching
 completes (`cached`, `noupdate`, or `updateready`). The installer validates the
 version marker before creating the homescreen shortcut. Cache errors leave the
@@ -118,7 +118,7 @@ SDK.
 
 `make test` runs `tools/test_installer.js`, which checks the installer's cache
 events, the marker gate, immediate automatic caching on supported firmware,
-that unsupported firmware (including firmware outside ElNino's 14.00-14.40
+that unsupported firmware (including firmware outside ElNino's 14.00-14.42
 range) is gated and rejected, error handling, repair confirmation, the
 pointer's launcher button, and that ElNino's own `main.js` gates the Payload
 Manager handoff on an explicit `?auto=pldmgr` request rather than running it

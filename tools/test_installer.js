@@ -1,6 +1,6 @@
 // Exercise cache completion, failures, repair and the pointer without a PS5.
 //
-// The installer caches the ElNino mirror for firmware 14.00-14.40 only, the
+// The installer caches the ElNino mirror for firmware 14.00-14.42 only, the
 // only range this build supports. When the cache completes, the homescreen
 // shortcut is installed and the pointer shows the ElNino launcher.
 const assert = require('node:assert/strict');
@@ -147,7 +147,7 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   // Every firmware ElNino supports caches the same-origin mirror before
   // opening it. The external GitHub Pages URL is intentionally never used at
   // runtime.
-  for (const fw of ['14.00', '14.10', '14.20', '14.22', '14.23', '14.40']) {
+  for (const fw of ['14.00', '14.10', '14.20', '14.22', '14.23', '14.40', '14.42']) {
     const elnino = setup('frontend/installer-page/index.html', { fw });
     assert(Object.keys(elnino.listeners).length > 0, fw + ': ElNino caching must start immediately');
     assert.match(elnino.nodes.status.textContent, /Caching offline ElNino/);
@@ -279,7 +279,7 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
     assert.match(pUnsupported.nodes.status.textContent, /Unsupported/, 'fw ' + fw);
   }
 
-  for (const fw of ['14.00', '14.10', '14.20', '14.22', '14.23', '14.40']) {
+  for (const fw of ['14.00', '14.10', '14.20', '14.22', '14.23', '14.40', '14.42']) {
     const pElnino = setup('frontend/pointer/index.html', { fw });
     await flush();
     assert.equal(pElnino.target(), undefined, fw + ': the launcher waits for a click, it does not auto-redirect');
@@ -312,7 +312,7 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
     'the server must not keep a remembered choice');
   for (const present of [
     'static int firmware_supported(struct MHD_Connection *conn) {',
-    'return fw >= 14.00f && fw <= 14.40f;',
+    'return fw >= 14.00f && fw <= 14.42f;',
     'int cache_allowed = firmware_supported(conn);',
     'if (entry_page && !cache_allowed) {',
   ]) {

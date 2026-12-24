@@ -407,7 +407,7 @@
   // No firmware detected at all (a plain desktop preview with no ?fw= either)
   // is treated the same as a covered firmware, matching the server's own
   // desktop-preview allowance in firmware_supported().
-  var elninoCovered = !match || (fwNum >= 14.00 && fwNum <= 14.40);
+  var elninoCovered = !match || (fwNum >= 14.00 && fwNum <= 14.42);
   var unsupported = !!match && !elninoCovered;
 
   // offerRepair defaults to true; pass false to report a failure without
@@ -507,7 +507,7 @@
     status.textContent = 'Unsupported firmware ' + match[1];
     status.className = 'error';
     mainEl.className = 'installer-main error';
-    detail.textContent = 'Supported firmware: 14.00-14.40.';
+    detail.textContent = 'Supported firmware: 14.00-14.42.';
     progress.hidden = true;
     percent.hidden = true;
     cacheButton.hidden = true;
