@@ -1,18 +1,18 @@
-# ElNino Autoloader
+# ElNino eymenhuda's Fork Autoloader
 
 An offline homescreen autoloader for PS5 firmware **14.00 - 14.42**, combining:
 
 - **[ElNino](https://github.com/BreadJS/elnino)** (eymenhuda's fork) as the WebKit + kernel exploit chain, and
 - **[ps5-webkit-autoloader](https://github.com/itsPLK/ps5-webkit-autoloader)** installer/AppCache framework.
 
-The ElNino page is embedded in the installer ELF, cached by the PS5 browser (AppCache), and added to the homescreen as **ElNino Autoloader**. Launching it runs the whole ElNino jailbreak from local cache, with no PC, DNS or web server.
+The ElNino page is embedded in the installer ELF, cached by the PS5 browser (AppCache), and added to the homescreen as **ElNino eymenhuda's Fork**. Launching it runs the whole ElNino jailbreak from local cache, with no PC, DNS or web server.
 
 ## Install
 
 1. Download `elnino-autoloader-installer.elf` from the [elnino-v1.0.0 release](https://github.com/eymenhuda/elnino-autoloader/releases/tag/elnino-v1.0.0).
 2. Send it to the PS5 with elfldr / Payload Manager (while already jailbroken).
 3. The browser opens and caches the ElNino page; the **ElNino Autoloader** app is installed and the installer exits.
-4. Reboot once, then launch **ElNino Autoloader** from the homescreen.
+4. Reboot once, then launch **ElNino eymenhuda's Fork** from the homescreen.
 
 ## Payloads
 
