@@ -34,7 +34,7 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: elnino-autoloader-installer
+          name: eymenhuda-elninoautoloader
           path: installer.elf
           retention-days: 30
 
@@ -45,10 +45,10 @@ jobs:
         run: |
           set -euo pipefail
           TAG="elnino-v1.0.0"
-          cp installer.elf elnino-autoloader-installer.elf
+          cp installer.elf eymenhuda-elninoautoloader.elf
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" \
               --title "ElNino eymenhuda's Fork v1.0.0" \
               --notes "Offline ElNino WebKit autoloader installer for PS5 firmware 14.00-14.42. Install once: send the installer ELF to the PS5 via elfldr or Payload Manager. The browser caches the ElNino page, the ElNino eymenhuda's Fork app appears on the homescreen, and the installer exits. Reboot once, then launch ElNino eymenhuda's Fork from the homescreen. After the ElNino chain finishes, it hands off to the unified autoloader payload (ps5_autoloader/autoload.txt on USB or /data, otherwise Payload Manager). The ElNino chain works offline; the final autoloader ELF is fetched from raw.githubusercontent.com, so internet is needed for that handoff."
           fi
-          gh release upload "$TAG" elnino-autoloader-installer.elf --clobber
+          gh release upload "$TAG" eymenhuda-elninoautoloader.elf --clobber
