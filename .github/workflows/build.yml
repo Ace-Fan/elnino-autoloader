@@ -49,10 +49,6 @@ jobs:
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" \
               --title "ElNino Autoloader v1.0.0" \
-              --notes "Offline ElNino WebKit autoloader installer for PS5 firmware 14.00-14.42.
-
-Install once: send the installer ELF to the PS5 via elfldr or Payload Manager. The browser caches the ElNino page, the ElNino Autoloader app appears on the homescreen, and the installer exits. Reboot once, then launch ElNino Autoloader from the homescreen.
-
-After the ElNino chain finishes, it hands off to the unified autoloader payload (ps5_autoloader/autoload.txt on USB or /data, otherwise Payload Manager)."
+              --notes "Offline ElNino WebKit autoloader installer for PS5 firmware 14.00-14.42. Install once: send the installer ELF to the PS5 via elfldr or Payload Manager. The browser caches the ElNino page, the ElNino Autoloader app appears on the homescreen, and the installer exits. Reboot once, then launch ElNino Autoloader from the homescreen. After the ElNino chain finishes, it hands off to the unified autoloader payload (ps5_autoloader/autoload.txt on USB or /data, otherwise Payload Manager)."
           fi
           gh release upload "$TAG" elnino-autoloader-installer.elf --clobber
