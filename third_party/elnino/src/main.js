@@ -27,7 +27,7 @@ window.onunhandledrejection = function (event) {
 
 //#region Loader
 const LOAD_TIMEOUT_MS = 15000;
-const CACHE_TAG = String(Date.now());
+const CACHE_TAG = '';
 
 // Base URL for the rest of the src/ chain. Derived from where main.js itself
 // was loaded from, so if index.html fell back to the GitHub Pages copy of
@@ -59,7 +59,7 @@ function load_script(src) {
       script.remove();
     }
 
-    script.src = src.includes('?') ? src : `${src}?v=${CACHE_TAG}`;
+    script.src = src;
     script.onload = () => {
       cleanup();
       resolve();

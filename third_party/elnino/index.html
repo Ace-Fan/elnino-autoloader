@@ -62,11 +62,10 @@
         // manuals.playstation.net redirect) that relative load intermittently
         // fails, so fall back to the canonical GitHub Pages copy.
         const FALLBACK = 'https://breadjs.github.io/elnino/src/main.js';
-        const cacheBust = '?v=' + Date.now();
 
         function load(src, onerror) {
           const script = document.createElement('script');
-          script.src = src + cacheBust;
+          script.src = src;
           script.async = false;
           if (onerror) script.onerror = onerror;
           document.body.appendChild(script);
