@@ -153,6 +153,7 @@ async function main() {
   // Only the landing page's combined launcher enables this automatic handoff.
   // ElNino itself has no secondary Payload Manager button.
   if (auto_load_payload_manager) {
+    await show_handoff_countdown(3);
     await load_script('src/post-jailbreak.js');
     logger.info('Loading Payload Manager through the local elfldr handoff...');
     await post_jailbreak_handoff();
@@ -193,6 +194,36 @@ function show_success() {
     }
     set_status('Jailbroken');
   } catch (ignore) {}
+}
+
+// Appended into the success banner, next to the success message, to count
+// down out loud before the automatic Payload Manager handoff actually runs.
+function show_handoff_countdown(seconds) {
+  return new Promise((resolve) => {
+    try {
+      const el = document.getElementById('success-banner');
+      if (!el) {
+        resolve();
+        return;
+      }
+      const span = document.createElement('span');
+      span.id = 'handoff-countdown';
+      el.appendChild(span);
+      let remaining = seconds;
+      const tick = () => {
+        if (remaining <= 0) {
+          resolve();
+          return;
+        }
+        span.textContent = ` Loading Payload Manager in ${remaining}...`;
+        remaining -= 1;
+        setTimeout(tick, 1000);
+      };
+      tick();
+    } catch (ignore) {
+      resolve();
+    }
+  });
 }
 
 function show_already_jailbroken() {

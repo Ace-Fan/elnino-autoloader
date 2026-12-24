@@ -273,6 +273,12 @@ h2 { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, mono
   text-align: center;
 }
 
+#handoff-countdown {
+  margin-left: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+}
+
 .empty-state { margin: 0; color: var(--muted); }
 .ellipsis { letter-spacing: 0.1em; }
 .log-entry { display: flex; gap: 15px; margin: 0 0 7px; overflow-wrap: anywhere; }
