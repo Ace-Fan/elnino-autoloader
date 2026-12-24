@@ -116,4 +116,4 @@ The build can also be started manually from the Actions tab (`workflow_dispatch`
 
 ## License
 
-GPL-3.0 (inherited from ps5-webkit-autoloader).
+- **v1.0.1:** updated `frontend/elnino` with upstream ElNino 14.42 support by BreadJS (offsets `14.42.js`, boot/FontRanges `14.40 || 14.42` branches, commits `3a15add` and `d5c21ce`).
