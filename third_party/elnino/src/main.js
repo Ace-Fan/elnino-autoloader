@@ -28,6 +28,19 @@ window.onunhandledrejection = function (event) {
 //#region Loader
 const LOAD_TIMEOUT_MS = 15000;
 const CACHE_TAG = '';
+const PAYLOAD_MANAGER_URL = 'http://127.0.0.1:8084/';
+
+async function payload_manager_is_running() {
+  try {
+    await Promise.race([
+      fetch(PAYLOAD_MANAGER_URL, { mode: 'no-cors', cache: 'no-store' }),
+      new Promise((resolve, reject) => setTimeout(() => reject(new Error('probe timeout')), 1200)),
+    ]);
+    return true;
+  } catch (ignore) {
+    return false;
+  }
+}
 
 // Base URL for the rest of the src/ chain. Derived from where main.js itself
 // was loaded from, so if index.html fell back to the GitHub Pages copy of
@@ -78,6 +91,15 @@ function load_script(src) {
 async function main() {
   await load_script('src/core.js');
   logger.init();
+
+  if (await payload_manager_is_running()) {
+    logger.info('PS5 is already jailbroken: Payload Manager is already running on port 8084.');
+    show_already_jailbroken();
+    return;
+  }
+
+  const auto_load_payload_manager = /(?:\?|&)auto=pldmgr\b/.test(window.location.search);
+  window.__ELNINO_LOAD_PAYLOAD_MANAGER = false;
 
   version.init();
 
@@ -137,26 +159,12 @@ async function main() {
   show_success();
   logger.info(`pid = ${result.verdict}`);
 
-  // Chain is done and elfldr is up on 127.0.0.1:9021. Auto-load the Payload
-  // Manager the same way the working button does: a TOP-LEVEL NAVIGATION to
-  // elfldr's ?uri endpoint (NOT XHR -- a navigation to http://127.0.0.1 is not
-  // mixed-content-blocked, so this works from https/GitHub too). elfldr
-  // downloads + spawns pldmgr itself. We wait a moment so elfldr has bound 9021.
-  try {
-    // NOTE: must be an UNCOMPRESSED host. GitHub Pages (and many CDNs) gzip
-    // this .elf (Content-Encoding: gzip), which elfldr's sceHttp fetch cannot
-    // handle -- it mallocs Content-Length (the COMPRESSED size) and reads gzip
-    // bytes, so the ELF is corrupt/truncated. raw.githubusercontent.com serves
-    // it raw: application/octet-stream, real Content-Length, no gzip, 200 direct
-    // (no redirect). Change the owner/repo/branch here if you fork or rename.
-    const pmUrl = 'https://raw.githubusercontent.com/BreadJS/elnino/main/payloads/pldmgr_v0.6.6.elf';
-    const dest = 'http://127.0.0.1:9021/?uri=' + encodeURIComponent(pmUrl);
-    logger.info('');
-    logger.info('=== Jailbreak complete — loading PS5 Payload Manager v0.6.6 now… ===');
-    logger.info(`via elfldr: ${dest}`);
-    setTimeout(() => { try { window.location.href = dest; } catch (e) {} }, 3000);
-  } catch (e) {
-    logger.error(`pldmgr autoload: ${(e && e.message) || e}`);
+  // ElNino itself has no secondary Payload Manager button.
+  if (auto_load_payload_manager) {
+    await show_handoff_countdown(3);
+    await load_script('src/post-jailbreak.js');
+    logger.info('Loading Payload Manager through the local elfldr handoff...');
+    await post_jailbreak_handoff();
   }
 }
 //#endregion
@@ -193,6 +201,45 @@ function show_success() {
       el.hidden = false;
     }
     set_status('Jailbroken');
+  } catch (ignore) {}
+}
+function show_handoff_countdown(seconds) {
+  return new Promise((resolve) => {
+    try {
+      const el = document.getElementById('success-banner');
+      if (!el) {
+        resolve();
+        return;
+      }
+      const span = document.createElement('span');
+      span.id = 'handoff-countdown';
+      el.appendChild(span);
+      let remaining = seconds;
+      const tick = () => {
+        if (remaining <= 0) {
+          resolve();
+          return;
+        }
+        span.textContent = ` Loading Payload Manager in ${remaining}...`;
+        remaining -= 1;
+        setTimeout(tick, 1000);
+      };
+      tick();
+    } catch (ignore) {
+      resolve();
+    }
+  });
+}
+
+function show_already_jailbroken() {
+  try {
+    const el = document.getElementById('success-banner');
+    if (el) {
+      el.innerHTML =
+        '\u2705 <strong>PS5 is already jailbroken.</strong> Payload Manager is already running on port 8084.';
+      el.hidden = false;
+    }
+    set_status('Already jailbroken');
   } catch (ignore) {}
 }
 //#endregion
