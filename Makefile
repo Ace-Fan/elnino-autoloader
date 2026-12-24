@@ -11,7 +11,9 @@ CFLAGS := -Os -Wall -ffunction-sections -fdata-sections -Iinclude -I$(INSTALLER_
 LDFLAGS := -Wl,--gc-sections
 LIBS := $(TARGET)/lib/libmicrohttpd.a -L$(TARGET)/lib -lpthread \
         -lSceNetCtl -lSceUserService -lSceSystemService -lSceAppInstUtil
-SRCS := src/main.c src/http_server.c $(INSTALLER_COMMON_SRCS)
+EMBEDDED_AUTOLOAD_H := include/embedded_autoload.h
+EMBEDDED_AUTOLOAD_C := include/embedded_autoload.c
+SRCS := src/main.c src/http_server.c $(INSTALLER_COMMON_SRCS) $(EMBEDDED_AUTOLOAD_C)
 ELF := installer.elf
 
 # One version per make invocation, including dirty-tree builds.
@@ -77,6 +79,9 @@ assets/icon.ico:
 payload-deps:
 	./tools/download_deps.sh
 
+$(EMBEDDED_AUTOLOAD_C): payloads/autoload.elf tools/gen_embedded_autoload.py
+	$(PYTHON) tools/gen_embedded_autoload.py
+
 # Offline autoloader page: the self-contained ElNino frontend (PS5 14.00-14.42)
 # with its own WebKit/kernel chain and bundled elfldr; no Wobkot/remote-loader
 # runtime is staged.
@@ -97,7 +102,7 @@ registry: version page $(INSTALLER_LOGO)
 	@echo "$(BUILD_VERSION)" > $(STAGE)/VERSION
 	$(PYTHON) tools/gen_file_registry.py $(STAGE) $(word 1,$(REGISTRY)) $(word 2,$(REGISTRY))
 
-$(ELF): registry icons $(SRCS) $(wildcard include/*.h) $(INSTALLER_COMMON_HEADERS)
+$(ELF): registry icons $(SRCS) $(wildcard include/*.h) $(INSTALLER_COMMON_HEADERS) $(EMBEDDED_AUTOLOAD_C)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(SRCS) include/file_registry.c $(LIBS)
 	$(STRIP) $@
 
@@ -122,6 +127,6 @@ dev: page
 
 clean:
 	rm -rf $(STAGE) build/autoloader build/host
-	rm -f $(ELF) $(REGISTRY) include/wkali_version.h webkit-autoloader-host.py
+	rm -f $(ELF) $(REGISTRY) $(EMBEDDED_AUTOLOAD_H) $(EMBEDDED_AUTOLOAD_C) include/wkali_version.h webkit-autoloader-host.py
 
 .PHONY: all version print-version test test-native icons payload-deps page registry host dev clean

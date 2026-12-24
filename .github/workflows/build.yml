@@ -44,11 +44,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          TAG="elnino-v1.0.1"
+          TAG="elnino-v1.0.2"
           cp installer.elf eymenhuda-elninoautoloader.elf
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" \
-              --title "ElNino eymenhuda's Fork v1.0.1" \
-              --notes "Offline ElNino WebKit autoloader installer for PS5 firmware 14.00-14.42. v1.0.1 adds the upstream 14.42 offsets and boot/FontRanges support from ElNino (commits 3a15add and d5c21ce). Install once: send the installer ELF to the PS5 via elfldr or Payload Manager. The browser caches the ElNino page, the ElNino eymenhuda's Fork app appears on the homescreen, and the installer exits. Reboot once, then launch ElNino eymenhuda's Fork from the homescreen. After the ElNino chain finishes, it hands off to the unified autoloader payload (ps5_autoloader/autoload.txt on USB or /data, otherwise Payload Manager). The ElNino chain works offline; the final autoloader ELF is fetched from raw.githubusercontent.com, so internet is needed for that handoff."
+              --title "ElNino eymenhuda's Fork v1.0.2" \
+              --notes "Offline ElNino WebKit autoloader installer for PS5 firmware 14.00-14.42. v1.0.2 embeds the unified autoloader with Payload Manager NG v0.7.8 and installs it to /data/elnino_autoloader/autoload.elf, so the post-jailbreak handoff is fully offline and works on PS5 14.23. It also includes the upstream 14.42 offsets and boot/FontRanges support from ElNino. Install once: send the installer ELF to the PS5 via elfldr or Payload Manager. The browser caches the ElNino page, the ElNino eymenhuda's Fork app appears on the homescreen, and the installer exits. Reboot once, then launch ElNino eymenhuda's Fork from the homescreen. After the ElNino chain finishes, it hands off to the unified autoloader payload (ps5_autoloader/autoload.txt on USB or /data, otherwise Payload Manager). The ElNino chain and the payload handoff work fully offline."
           fi
           gh release upload "$TAG" eymenhuda-elninoautoloader.elf --clobber

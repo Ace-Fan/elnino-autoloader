@@ -9,6 +9,8 @@
  * This file handles: process init, signal setup, MHD lifecycle, shutdown.
  */
 
+#include <errno.h>
+#include <fcntl.h>
 #include <microhttpd.h>
 #include <signal.h>
 #include <stdatomic.h>
@@ -16,6 +18,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <sys/syscall.h>
 #include <sys/sysctl.h>
 #include <unistd.h>
@@ -23,6 +26,67 @@
 #include "wkali.h"
 #include "http_server.h"
 #include "ps5_launcher.h"
+#include "inflate.h"
+#include "embedded_autoload.h"
+
+/* Install the bundled unified autoloader (with Payload Manager NG embedded)
+ * under /data so the cached ElNino page can pass elfldr a local file:/ URI
+ * and never needs raw.githubusercontent.com at handoff time. */
+static int write_embedded_autoload(void) {
+    static const char dir[] = "/data/elnino_autoloader";
+    static const char path[] = "/data/elnino_autoloader/autoload.elf";
+    unsigned char *inflated = NULL;
+    const unsigned char *data = embedded_autoload_data;
+    size_t size = embedded_autoload_orig_size;
+
+    if (mkdir(dir, 0755) != 0 && errno != EEXIST) {
+        installer_log("[WKALI] Could not create %s: errno=%d\n", dir, errno);
+        return -1;
+    }
+    if (embedded_autoload_compressed) {
+        inflated = malloc(embedded_autoload_orig_size);
+        if (!inflated) {
+            installer_log("[WKALI] Out of memory inflating autoload payload\n");
+            return -1;
+        }
+        unsigned long destlen = embedded_autoload_orig_size;
+        unsigned long sourcelen = embedded_autoload_size;
+        int err = puff(inflated, &destlen, embedded_autoload_data, &sourcelen);
+        if (err != 0 || destlen != embedded_autoload_orig_size) {
+            installer_log("[WKALI] Embedded autoload inflate failed (%d, %lu/%u)\n",
+                          err, destlen, embedded_autoload_orig_size);
+            free(inflated);
+            return -1;
+        }
+        data = inflated;
+    }
+
+    int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0) {
+        installer_log("[WKALI] Could not open %s: errno=%d\n", path, errno);
+        free(inflated);
+        return -1;
+    }
+    size_t offset = 0;
+    int failed = 0;
+    while (offset < size) {
+        ssize_t written = write(fd, data + offset, size - offset);
+        if (written <= 0) {
+            failed = 1;
+            break;
+        }
+        offset += (size_t)written;
+    }
+    if (close(fd) != 0)
+        failed = 1;
+    free(inflated);
+    if (failed || offset != size) {
+        installer_log("[WKALI] Failed writing %s (%zu/%zu bytes)\n", path, offset, size);
+        return -1;
+    }
+    installer_log("[WKALI] Installed offline autoload payload: %s (%zu bytes)\n", path, size);
+    return 0;
+}
 
 static pid_t find_pid(const char *name) {
     int mib[4] = {1, 14, 8, 0};
@@ -106,6 +170,10 @@ int main(void) {
     } else {
         installer_log("[WKALI] sceUserServiceInitialize failed: 0x%08X\n", err);
     }
+
+    /* Place the bundled autoloader/payload-manager ELF on internal storage
+     * before the browser caches the page that references it. */
+    (void)write_embedded_autoload();
 
     /* The homescreen app is installed/updated only AFTER the browser has
      * finished caching (via the /install route), so a shortcut is never

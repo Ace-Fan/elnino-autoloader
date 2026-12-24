@@ -29,3 +29,7 @@ __pycache__/
 *.pyc
 *.log
 .for_reference/
+
+# Generated embedded autoload payload
+include/embedded_autoload.h
+include/embedded_autoload.c

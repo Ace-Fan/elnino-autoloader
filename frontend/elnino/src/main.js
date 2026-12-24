@@ -158,11 +158,10 @@ async function main() {
     const delayRaw = params.get('autoloaddelay') || params.get('plddelay') || '';
     const delayMatch = /^(\d+)$/.exec(delayRaw);
     const delay = delayMatch ? Math.max(0, Math.min(60000, Number(delayMatch[1]))) : 3000;
-    // NOTE: must be an UNCOMPRESSED host. GitHub Pages and many CDNs gzip
-    // .elf files, which elfldr's sceHttp fetch cannot handle (it mallocs the
-    // compressed Content-Length and reads gzip bytes). raw.githubusercontent.com
-    // serves the committed ELF raw: octet-stream, real Content-Length, no gzip.
-    const defaultUrl = 'https://raw.githubusercontent.com/eymenhuda/elnino-autoloader/main/payloads/autoload.elf';
+    // The installer writes the bundled unified autoloader (with Payload
+    // Manager NG embedded) to internal storage, so handoff is fully offline.
+    // elfldr's ?uri= endpoint accepts file:/ paths.
+    const defaultUrl = 'file:/data/elnino_autoloader/autoload.elf';
     const payloadUrl = params.get('autoload') || defaultUrl;
     const dest = 'http://127.0.0.1:9021/?uri=' + encodeURIComponent(payloadUrl);
     logger.info('');
