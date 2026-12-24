@@ -69,7 +69,7 @@ jobs:
         with:
           name: linux-build
           path: |
-            webkit-autoloader-installer_v*.elf
+            elnino-autoloader-installer_v*.elf
             assets/icon.ico
           retention-days: 1
 
@@ -101,7 +101,7 @@ jobs:
           SHA="${{ needs.build-linux.outputs.sha }}"
           REPO="${{ github.repository }}"
 
-          ELF="webkit-autoloader-installer_v${FULL}.elf"
+          ELF="elnino-autoloader-installer_v${FULL}.elf"
 
           PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
           if [ -n "$PREV_TAG" ]; then

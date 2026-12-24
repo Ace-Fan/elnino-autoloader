@@ -1,4 +1,4 @@
-# WebKit Autoloader architecture
+# ElNino Autoloader architecture
 
 This repository installs an offline homescreen app that mirrors a pinned
 [ElNino](https://github.com/BreadJS/elnino) snapshot under `/elnino/` for PS5

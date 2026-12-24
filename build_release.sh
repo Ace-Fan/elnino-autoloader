@@ -12,11 +12,11 @@ if [ -z "$BUILD_VERSION" ]; then
     exit 1
 fi
 export BUILD_VERSION
-OUTPUT_ELF="webkit-autoloader-installer_v${BUILD_VERSION}.elf"
+OUTPUT_ELF="elnino-autoloader-installer_v${BUILD_VERSION}.elf"
 IMAGE_NAME="ps5-webkit-autoloader-sdk"
 
 # Remove previous versioned release outputs before rebuilding.
-rm -f webkit-autoloader-installer_v*.elf
+rm -f elnino-autoloader-installer_v*.elf
 
 if [ -z "$(docker images -q "$IMAGE_NAME")" ]; then
     docker build -t "$IMAGE_NAME" -f third_party/ps5-webkit-remote-loader/Dockerfile.sdk third_party/ps5-webkit-remote-loader

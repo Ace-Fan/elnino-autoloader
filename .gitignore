@@ -23,7 +23,7 @@ frontend/dist/
 # Build inputs and packaging outputs
 build/
 dist/
-webkit-autoloader-installer_v*.elf
+elnino-autoloader-installer_v*.elf
 
 # OS / Python / logs / local references
 .DS_Store

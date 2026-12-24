@@ -1,9 +1,9 @@
 <p align="center">
  <img src="./assets/icon0.png" width="128" />
 </p>
-<h1 align="center">PS5 WebKit Autoloader (ElNino fork)</h1>
+<h1 align="center">ElNino Autoloader</h1>
 &nbsp;
-<p align="center">Automatically loads the WebKit exploit and your elf payloads.<br>This fork caches and launches only <a href="https://github.com/BreadJS/elnino">ElNino</a>, on PS5 firmware <b>14.00&ndash;14.23</b>.</p>
+<p align="center">Automatically loads the ElNino jailbreak chain and your elf payloads.<br>Caches and launches <a href="https://github.com/BreadJS/elnino">ElNino</a> offline, on PS5 firmware <b>14.00&ndash;14.23</b>.</p>
 <p align="center"><i>Forked from <a href="https://github.com/itsPLK/ps5-webkit-autoloader">itsPLK/ps5-webkit-autoloader</a>, which also supports the older Wobkot exploit chain on firmware 3.00&ndash;13.60. This fork dropped that entirely to focus on ElNino only.</i></p>
 
 <p align="center">
@@ -13,14 +13,14 @@
     <a href="https://github.com/itsPLK/ps5-lua-autoloader">Lua</a>
 </p>
 
-## Why WebKit Autoloader?
+## Why ElNino Autoloader?
 
 WebKit exploits are usually loaded by pointing your PS5's DNS at some server hosted by someone on the internet. That means you're putting your trust in whoever runs that server, and if it goes down, changes, or disappears, your setup breaks.
 
 This autoloader does it differently:
 
 - **Fully offline after a one-time install.** The [ElNino](https://github.com/BreadJS/elnino) site is mirrored into the cache, so after the install everything is served straight from your PS5 and does not depend on GitHub Pages being reachable.
-- **One-time setup, then a homescreen shortcut.** Once it's installed, you don't need the internet for ElNino itself, just launch "WebKit Autoloader" from the homescreen and you're done.
+- **One-time setup, then a homescreen shortcut.** Once it's installed, you don't need the internet for ElNino itself, just launch "ElNino Autoloader" from the homescreen and you're done.
 - **Payloads loaded the way you already know.** After the exploit chain runs, your payloads are sent just like in [Y2JB](https://github.com/itsPLK/ps5-y2jb-autoloader) / [BD-JB](https://github.com/itsPLK/ps5-bdjb-autoloader) / [Lua](https://github.com/itsPLK/ps5-lua-autoloader) autoloaders, via **Payload Manager**, or a custom `autoload.txt`.
 
 
@@ -29,10 +29,10 @@ This autoloader does it differently:
 This project only caches and launches ElNino; it does not include its own jailbreak chain. You need `elfldr` running at least once before you can load the installer ELF.
 
 1. Jailbreak once with [ElNino](https://github.com/BreadJS/elnino) the normal way (point your PS5's DNS at `45.56.67.85` and open the browser), until Payload Manager or `elfldr` is reachable.
-2. Download `webkit-autoloader-installer_vX.Y.Z.elf` from this fork's [Releases](https://github.com/amrly02/ps5-webkit-autoloader/releases) page.
+2. Download `elnino-autoloader-installer_vX.Y.Z.elf` from this fork's [Releases](https://github.com/amrly02/elnino-autoloader/releases) page.
 3. Send it to your PS5 with `elfldr`, or launch it from Payload Manager.
-4. The installer opens the browser to cache ElNino and Payload Manager offline, creates the **WebKit Autoloader** app on the homescreen, and exits.
-5. **Reboot once**, then launch **WebKit Autoloader** from the homescreen. From then on it starts the jailbreak offline, with no DNS trick needed.
+4. The installer opens the browser to cache ElNino and Payload Manager offline, creates the **ElNino Autoloader** app on the homescreen, and exits.
+5. **Reboot once**, then launch **ElNino Autoloader** from the homescreen. From then on it starts the jailbreak offline, with no DNS trick needed.
 
 ## How to Use
 
