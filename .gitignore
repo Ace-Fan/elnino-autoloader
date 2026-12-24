@@ -11,7 +11,6 @@ include/wkali_version.h
 assets/param.json
 assets/icon0.png
 assets/icon.ico
-frontend/installer-page/logo.svg
 frontend/dist/
 
 # Build inputs, standalone HTML, host and packaging outputs

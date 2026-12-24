@@ -34,7 +34,9 @@ HOST_PAGE := build/host/index.html
 STAGE := frontend/dist
 REGISTRY := include/file_registry.h include/file_registry.c
 ICONS := assets/icon0.png assets/icon.ico
-INSTALLER_LOGO := frontend/installer-page/logo.svg
+# ElNino project logo (project-logo.png) is the homescreen icon and the
+# installer page logo; assets/icon0.png is a committed 512x512 copy of it.
+INSTALLER_LOGO := frontend/elnino/project-logo.png
 HOST_PAYLOAD ?= $(ELF)
 PAYLOAD_TAG ?= $(shell git -C third_party/ps5-unified-autoloader describe --tags --always 2>/dev/null || echo v0.1.6-e7093cd)
 AUTOLOAD_PAYLOAD_VIRTUAL ?= ps5-unified-autoloader-$(PAYLOAD_TAG).elf
@@ -66,13 +68,11 @@ test-native:
 	$(PYTHON) $(LOADER)/tools/installer_common_test.py
 
 icons: $(ICONS) $(INSTALLER_LOGO)
-assets/icon0.png: assets/icon.svg tools/gen_icons.py
-	$(PYTHON) tools/gen_icons.py
-assets/icon.ico: assets/icon0.png
+# Both icons are committed (generated from frontend/elnino/project-logo.png).
+assets/icon0.png:
+	@test -f $@ || (echo "Missing assets/icon0.png (512x512 copy of frontend/elnino/project-logo.png)" && exit 1)
+assets/icon.ico:
 	@test -f $@ || $(PYTHON) tools/gen_icons.py
-
-$(INSTALLER_LOGO): assets/icon.svg
-	cp $< $@
 
 payload-deps:
 	./tools/download_deps.sh
@@ -90,7 +90,8 @@ page:
 registry: version page $(INSTALLER_LOGO)
 	rm -rf $(STAGE)
 	@mkdir -p $(STAGE)/app/$(BUILD_VERSION)
-	cp frontend/installer-page/index.html $(INSTALLER_LOGO) $(STAGE)/
+	cp frontend/installer-page/index.html $(STAGE)/
+	cp $(INSTALLER_LOGO) $(STAGE)/logo.png
 	cp frontend/pointer/index.html $(STAGE)/app/index.html
 	cp -R build/autoloader/. $(STAGE)/app/$(BUILD_VERSION)/
 	@echo "$(BUILD_VERSION)" > $(STAGE)/VERSION
