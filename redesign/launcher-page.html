@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElNino Autoloader v0.1 by Codex (built [[BUILD_TIME_PLACEHOLDER]])</title>
+<style>
+  * { margin: 0; padding: 0; -webkit-box-sizing: border-box; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: #060a13;
+    background: -webkit-radial-gradient(50% 32%, circle, #10192e 0%, #060a13 68%);
+    color: #e2e8f0;
+    display: -webkit-box; display: -webkit-flex; display: flex;
+    -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+    -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
+    min-height: 100%;
+    text-align: center;
+  }
+  main {
+    width: 100%;
+    max-width: 26rem;
+    padding: 2.5rem 2rem;
+    border-radius: 20px;
+    background: -webkit-linear-gradient(165deg, rgba(27, 36, 54, 0.75) 0%, rgba(14, 20, 34, 0.55) 100%);
+    background: linear-gradient(165deg, rgba(27, 36, 54, 0.75) 0%, rgba(14, 20, 34, 0.55) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.14);
+    -webkit-box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+  }
+  .logo {
+    width: 4.5rem; height: 4.5rem; margin-bottom: 1.25rem;
+    -webkit-filter: drop-shadow(0 8px 20px rgba(56, 189, 248, 0.25));
+    filter: drop-shadow(0 8px 20px rgba(56, 189, 248, 0.25));
+  }
+  h1 { font-size: 1.3rem; font-weight: 700; color: #f1f5f9; margin-bottom: 0.4rem; }
+  #subtitle { font-size: 0.9rem; color: #8b97ad; margin-bottom: 1.75rem; line-height: 1.5; }
+  #subtitle a { color: #7dd3fc; text-decoration: none; border-bottom: 1px solid rgba(125, 211, 252, 0.35); }
+
+  .btn {
+    display: -webkit-box; display: -webkit-flex; display: flex;
+    -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+    width: 100%;
+    gap: 0.75rem;
+    text-align: left;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 0.95rem 1.1rem;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    margin-bottom: 0.75rem;
+    -webkit-transition: -webkit-transform 0.15s, opacity 0.15s;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .btn:last-child { margin-bottom: 0; }
+  .btn:active { -webkit-transform: scale(0.97); transform: scale(0.97); }
+  .btn .icon {
+    display: -webkit-box; display: -webkit-flex; display: flex;
+    -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+    -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
+    width: 2.1rem; height: 2.1rem; flex-shrink: 0;
+    border-radius: 9px;
+    font-size: 1.1rem;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .btn .label { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; }
+  .btn .label small { display: block; font-size: 0.72rem; font-weight: 500; opacity: 0.75; margin-top: 0.1rem; }
+  .btn .chev { opacity: 0.5; font-size: 1.1rem; }
+
+  .btn.primary {
+    color: #fff;
+    background: #2563eb;
+    background: -webkit-linear-gradient(90deg, #2563eb 0%, #38bdf8 100%);
+    background: linear-gradient(90deg, #2563eb 0%, #38bdf8 100%);
+    -webkit-box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);
+  }
+  .btn.primary .icon { background: rgba(255, 255, 255, 0.2); }
+
+  .btn.secondary {
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .btn.success {
+    color: #fff;
+    background: #16a34a;
+    background: -webkit-linear-gradient(90deg, #16a34a 0%, #4ade80 100%);
+    background: linear-gradient(90deg, #16a34a 0%, #4ade80 100%);
+    -webkit-box-shadow: 0 10px 25px rgba(22, 163, 74, 0.3);
+    box-shadow: 0 10px 25px rgba(22, 163, 74, 0.3);
+  }
+  .btn.success .icon { background: rgba(255, 255, 255, 0.2); }
+
+  #countdownNote {
+    margin-top: 1rem;
+    font-size: 0.78rem;
+    color: #5b6880;
+  }
+  #countdownNote a { color: #8b97ad; text-decoration: underline; }
+
+  .spinner {
+    width: 2.5rem; height: 2.5rem; margin: 0 auto 1.25rem;
+    border-radius: 50%;
+    border: 3px solid rgba(56, 189, 248, 0.15);
+    border-top-color: #38bdf8;
+    -webkit-animation: spin 0.9s linear infinite;
+    animation: spin 0.9s linear infinite;
+  }
+  @-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #errorBox { display: none; }
+  #errorBox.show { display: block; }
+  #errorBox h1 { color: #f87171; }
+
+  [hidden] { display: none !important; }
+
+  footer {
+    position: fixed;
+    bottom: 14px; left: 50%;
+    -webkit-transform: translateX(-50%); transform: translateX(-50%);
+    font-size: 0.72rem; color: #3d4a63;
+  }
+
+  @media (max-width: 560px) {
+    body { height: auto; display: block; padding: 1.5rem 0; }
+    main { margin: 0 1rem; padding: 2rem 1.5rem; }
+    footer { position: static; width: 100%; padding: 1.5rem 0.5rem 0; transform: none; -webkit-transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<main>
+  <div id="loadingState">
+    <div class="spinner"></div>
+    <h1 id="loadingTitle">Checking status&hellip;</h1>
+  </div>
+
+  <div id="menuState" hidden>
+    <img class="logo" src="/logo.svg" alt="ElNino Autoloader">
+    <h1 id="menuTitle">ElNino Autoloader</h1>
+    <p id="subtitle"></p>
+    <div id="buttons"></div>
+    <p id="countdownNote" hidden></p>
+  </div>
+
+  <div id="errorBox">
+    <h1>Cache incomplete</h1>
+    <p id="subtitle">Run the installer again to finish setting up.</p>
+  </div>
+</main>
+
+<footer>ElNino Autoloader v0.1 by Codex (built [[BUILD_TIME_PLACEHOLDER]])</footer>
+
+<script>
+(function () {
+  'use strict';
+  var version = '[[VERSION_PLACEHOLDER]]';
+  var base = '/app/[[APP_DIR_PLACEHOLDER]]/';
+
+  var loadingState = document.getElementById('loadingState');
+  var loadingTitle = document.getElementById('loadingTitle');
+  var menuState = document.getElementById('menuState');
+  var menuTitle = document.getElementById('menuTitle');
+  var subtitle = document.getElementById('subtitle');
+  var buttons = document.getElementById('buttons');
+  var countdownNote = document.getElementById('countdownNote');
+  var errorBox = document.getElementById('errorBox');
+
+  function showMenu() {
+    loadingState.hidden = true;
+    menuState.hidden = false;
+  }
+
+  function showError() {
+    loadingState.hidden = true;
+    errorBox.className = 'show';
+  }
+
+  function addButton(opts) {
+    var el = document.createElement(opts.href ? 'a' : 'button');
+    el.className = 'btn ' + (opts.kind || 'secondary');
+    if (opts.href) { el.href = opts.href; }
+    else { el.type = 'button'; }
+    el.innerHTML =
+      '<span class="icon">' + opts.icon + '</span>' +
+      '<span class="label">' + opts.label +
+        (opts.sub ? '<small>' + opts.sub + '</small>' : '') +
+      '</span>' +
+      (opts.href ? '<span class="chev">\u203A</span>' : '');
+    if (opts.onclick) el.addEventListener('click', opts.onclick);
+    buttons.appendChild(el);
+    return el;
+  }
+
+  var pmHost = 'http://' + location.hostname + ':8084/';
+
+  var match = /PlayStation 5\/(\d+\.\d+)/.exec(navigator.userAgent);
+  var params = typeof location !== 'undefined' && location.search ? new URLSearchParams(location.search) : null;
+  var fwArg = params ? params.get('fw') : null;
+  if (!match && fwArg) {
+    match = ['PlayStation 5/' + fwArg, fwArg];
+  }
+  var fw = match ? parseFloat(match[1]) : 0;
+  var unsupported = !!match && (fw < 3.00 || fw > 13.60);
+
+  if (unsupported) {
+    menuTitle.textContent = 'Unsupported firmware ' + match[1];
+    if (parseFloat(match[1]) >= 14.00 && parseFloat(match[1]) <= 14.40) {
+      subtitle.innerHTML = 'Firmware ' + match[1] +
+        ' is covered by <a href="https://breadjs.github.io/elnino/">ElNino</a>.';
+
+      var secondsLeft = 5;
+      var redirectTimer;
+      var elninoBtn = addButton({
+        kind: 'primary',
+        icon: '\u2197',
+        label: 'Open ElNino',
+        sub: 'Runs the jailbreak for your firmware',
+        href: 'https://breadjs.github.io/elnino/'
+      });
+      addButton({
+        kind: 'secondary',
+        icon: '\u25A2',
+        label: 'Open Payload Manager',
+        sub: location.hostname + ':8084',
+        href: pmHost
+      });
+
+      countdownNote.hidden = false;
+      var renderCountdown = function () {
+        countdownNote.innerHTML = 'Opening ElNino automatically in ' + secondsLeft + 's&hellip; ' +
+          '<a href="#" id="cancelRedirect">cancel</a>';
+      };
+      renderCountdown();
+      redirectTimer = setInterval(function () {
+        secondsLeft--;
+        if (secondsLeft <= 0) {
+          clearInterval(redirectTimer);
+          location.href = 'https://breadjs.github.io/elnino/';
+          return;
+        }
+        renderCountdown();
+      }, 1000);
+      countdownNote.addEventListener('click', function (e) {
+        if (e.target && e.target.id === 'cancelRedirect') {
+          e.preventDefault();
+          clearInterval(redirectTimer);
+          countdownNote.hidden = true;
+        }
+      });
+    } else {
+      subtitle.textContent = 'Supported firmware range: 3.00\u201313.60 via Wobkot Relapse.';
+      addButton({
+        kind: 'secondary',
+        icon: '\u25A2',
+        label: 'Open Payload Manager',
+        sub: location.hostname + ':8084',
+        href: pmHost
+      });
+    }
+    showMenu();
+    return;
+  }
+
+  // Supported firmware: confirm the offline cache for this version is intact,
+  // then offer to continue in rather than redirecting silently out from under
+  // the user with no feedback.
+  fetch(base + '__complete__').then(function (r) { return r.text(); }).then(function (marker) {
+    if (marker.trim() !== version) throw new Error('Cache incomplete');
+
+    var target = base + 'index.html';
+    if (fwArg) target += '?fw=' + encodeURIComponent(fwArg);
+
+    menuTitle.textContent = 'ElNino Autoloader';
+    subtitle.textContent = 'Offline cache ready for this console.';
+    addButton({
+      kind: 'success',
+      icon: '\u25B6',
+      label: 'Launch ElNino Autoloader',
+      sub: 'Opens the cached autoloader app',
+      href: target
+    });
+    addButton({
+      kind: 'secondary',
+      icon: '\u25A2',
+      label: 'Open Payload Manager',
+      sub: location.hostname + ':8084',
+      href: pmHost
+    });
+    showMenu();
+
+    // Keep the familiar zero-interaction behavior for the common case, while
+    // still giving a visible destination if auto-navigation is ever blocked.
+    setTimeout(function () { location.replace(target); }, 600);
+  }).catch(function () {
+    showError();
+  });
+})();
+</script>
+</body>
+</html>

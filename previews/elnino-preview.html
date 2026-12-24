@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ElNino / WebKit Autoloader</title>
+  <style>
+    :root { color-scheme:dark; --bg:#071522; --panel:#0d2233; --line:#25465e; --text:#e8f3fb; --muted:#94aec2; --blue:#69b4ed; --green:#67e8a0; --red:#f58b94; }
+    * { box-sizing:border-box; } html,body { min-height:100%; }
+    body { min-height:100vh; margin:0; overflow:hidden; background:var(--bg); color:var(--text); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    body:before { content:""; position:fixed; inset:0; z-index:-1; background:linear-gradient(90deg,#ffffff03 1px,transparent 1px),linear-gradient(#ffffff03 1px,transparent 1px); background-size:64px 64px; mask-image:linear-gradient(to bottom,#000,transparent 78%); }
+    .page { width:min(1120px,calc(100% - 52px)); min-height:100vh; margin:auto; display:flex; flex-direction:column; }
+    header { height:76px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:12px; } .brand img { width:31px; height:31px; object-fit:contain; }
+    .brand-name { font-size:12px; font-weight:800; letter-spacing:.18em; } .brand-sub { margin-top:3px; color:var(--muted); font:10px ui-monospace,SFMono-Regular,monospace; letter-spacing:.12em; }
+    .firmware { color:var(--green); font:11px ui-monospace,SFMono-Regular,monospace; }
+    main { flex:1; display:grid; grid-template-columns:minmax(260px,.72fr) minmax(420px,1.28fr); gap:56px; align-items:center; }
+    .identity { padding-bottom:16px; } .identity img { width:86px; height:86px; object-fit:contain; margin-bottom:26px; }
+    .index { margin-bottom:18px; color:var(--blue); font:11px ui-monospace,SFMono-Regular,monospace; letter-spacing:.16em; }
+    h1 { margin:0; font-size:clamp(58px,8vw,96px); line-height:.88; letter-spacing:-.08em; font-weight:780; } .identity p { max-width:300px; margin:22px 0 0; color:var(--muted); font-size:15px; line-height:1.6; }
+    .complete { display:inline-flex; align-items:center; gap:8px; margin-top:28px; color:var(--green); font:11px ui-monospace,SFMono-Regular,monospace; letter-spacing:.08em; }
+    .complete i { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 9px var(--green); }
+    .console { border:1px solid var(--line); border-radius:3px; background:var(--panel); box-shadow:0 26px 70px #00000035, inset 0 1px #ffffff08; }
+    .console-head { display:flex; align-items:center; justify-content:space-between; padding:17px 20px; border-bottom:1px solid var(--line); color:var(--muted); font:10px ui-monospace,SFMono-Regular,monospace; letter-spacing:.14em; }
+    .console-status { display:flex; align-items:center; gap:7px; color:var(--green); } .console-status i { width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); }
+    .logs { min-height:305px; padding:19px 20px; background:#06101a; font:11px/1.85 ui-monospace,SFMono-Regular,monospace; }
+    .log { display:grid; grid-template-columns:70px 1fr; gap:10px; color:#b6c8d6; } .log time { color:#5e829c; } .log.ok { color:var(--green); } .log.info { color:var(--blue); }
+    .console-foot { display:flex; justify-content:space-between; padding:12px 20px; border-top:1px solid var(--line); color:#5e829c; font:10px ui-monospace,SFMono-Regular,monospace; letter-spacing:.08em; }
+    footer { display:flex; justify-content:space-between; padding:20px 0; border-top:1px solid var(--line); color:#5e829c; font:10px ui-monospace,SFMono-Regular,monospace; letter-spacing:.08em; }
+    @media (max-width:820px) { body { overflow:auto; } .page { width:min(100% - 30px,620px); } header { height:64px; } main { display:block; padding:56px 0; } .identity { padding-bottom:42px; } .console { margin-bottom:30px; } footer { gap:14px; flex-direction:column; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header><div class="brand"><img src="project-logo.png" alt=""><div><div class="brand-name">WEBKIT AUTOLOADER</div><div class="brand-sub">ELNINO / JAILBREAK CHAIN</div></div></div><div class="firmware">FW 14.00 - 14.40</div></header>
+    <main>
+      <section class="identity"><img src="project-logo.png" alt=""><div class="index">03 / ELNINO</div><h1>ElNino</h1><p>FontRanges WebKit chain. Output from the native bootstrap appears in the log.</p><div class="complete"><i></i> JAILBREAK COMPLETE</div></section>
+      <section class="console"><div class="console-head"><span>JAILBREAK LOG</span><span class="console-status"><i></i> COMPLETE</span></div><div class="logs"><div class="log info"><time>00:00:02</time><span>Detected PS5 firmware 14.23</span></div><div class="log"><time>00:00:04</time><span>FontRanges: observer client found</span></div><div class="log"><time>00:00:07</time><span>Native context established</span></div><div class="log ok"><time>00:00:09</time><span>Jailbreak complete</span></div><div class="log ok"><time>00:00:10</time><span>elfldr listener ready on 9021</span></div></div><div class="console-foot"><span>CONSOLE OUTPUT</span><span>5 EVENTS</span></div></section>
+    </main>
+    <footer><span>ELNINO</span><span>LOCAL HANDOFF / 9021</span></footer>
+  </div>
+</body>
+</html>

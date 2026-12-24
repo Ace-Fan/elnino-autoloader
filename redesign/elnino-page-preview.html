@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElNino Autoloader — ElNino preview</title>
+  <style>
+    :root {
+      --bg:#05060a; --panel:#0b0e16; --panel-border:rgba(255,255,255,.09);
+      --text:#e7ebf3; --text-dim:#7d899d; --text-dimmer:#4b5568;
+      --accent:#38bdf8; --accent-glow:rgba(56,189,248,.45);
+      --success:#34d399; --success-glow:rgba(52,211,153,.45);
+      --error:#f87171; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+      --sans:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html,body { height:100%; }
+    body { font-family:var(--sans); background:var(--bg); color:var(--text); display:flex; align-items:center; justify-content:center; min-height:100%; overflow:hidden; position:relative; }
+    .bg-grid { position:fixed; inset:0; z-index:0; pointer-events:none; background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px); background-size:34px 34px; mask-image:radial-gradient(circle at 60% 40%,#000 0%,transparent 72%); }
+    .bg-scan { position:fixed; left:0; right:0; height:22vh; top:-22vh; z-index:0; pointer-events:none; background:linear-gradient(rgba(56,189,248,0) 0%,rgba(56,189,248,.05) 50%,rgba(56,189,248,0) 100%); animation:scan 9s linear infinite; }
+    @keyframes scan { 0% { transform:translateY(0); } 100% { transform:translateY(560%); } }
+    #demoBar { position:fixed; top:0; left:0; right:0; z-index:50; display:flex; flex-wrap:wrap; gap:.5rem; padding:.85rem 1rem; background:rgba(5,6,10,.92); border-bottom:1px solid rgba(56,189,248,.18); align-items:center; }
+    #demoBar span { font-family:var(--mono); font-size:.68rem; color:var(--text-dimmer); text-transform:uppercase; letter-spacing:.1em; margin-right:.25rem; }
+    #demoBar button { font-family:var(--sans); font-size:.8rem; font-weight:600; color:var(--text-dim); background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:6px; padding:.4rem .75rem; cursor:pointer; transition:background .15s,color .15s,transform .1s; }
+    #demoBar button:hover { background:rgba(255,255,255,.1); color:var(--text); } #demoBar button:active { transform:scale(.96); }
+    #demoBar button.active { background:rgba(56,189,248,.15); border-color:rgba(56,189,248,.45); color:var(--accent); }
+    main { position:relative; z-index:1; width:min(42rem,calc(100% - 2rem)); max-height:calc(100vh - 2rem); padding:1.75rem 1.9rem 1.9rem; border-radius:10px; background:var(--panel); border:1px solid var(--panel-border); box-shadow:0 24px 60px rgba(0,0,0,.55); overflow:hidden; animation:panelIn .45s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes panelIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    main::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--accent); box-shadow:0 0 10px 0 var(--accent-glow); transition:background-color .3s ease,box-shadow .3s ease; }
+    main.complete::before { background:var(--success); box-shadow:0 0 10px 0 var(--success-glow); }
+    .header { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; margin-bottom:1.5rem; }
+    .kicker { display:flex; align-items:center; gap:.5rem; font-family:var(--mono); font-size:.66rem; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--text-dimmer); }
+    .kicker .dot { width:.5rem; height:.5rem; border-radius:50%; background:var(--accent); box-shadow:0 0 6px var(--accent-glow); flex-shrink:0; }
+    main.complete .kicker .dot { background:var(--success); box-shadow:0 0 6px var(--success-glow); }
+    .kicker b { color:var(--text-dim); font-weight:600; }
+    .firmware { color:var(--success); font-family:var(--mono); font-size:.68rem; font-weight:600; letter-spacing:.08em; white-space:nowrap; }
+    .identity { padding-right:0; }
+    .identity .index { color:var(--accent); font-family:var(--mono); font-size:.66rem; font-weight:600; letter-spacing:.16em; margin-bottom:.65rem; }
+    h1 { color:var(--text); font-size:clamp(3.2rem,7vw,5.4rem); line-height:.86; letter-spacing:-.08em; font-weight:700; }
+    .description { max-width:18rem; margin:1rem 0 1.2rem; color:var(--text-dim); font-size:.9rem; line-height:1.55; }
+    .creator-credit { margin:.9rem 0 1.2rem; color:var(--text-dim); font:.72rem var(--mono); }
+    .creator-credit a { color:var(--accent); text-decoration:none; border-bottom:1px solid rgba(56,189,248,.35); }
+    .creator-credit strong { color:var(--text-dim); font-weight:600; }
+    .credits { padding-top:1rem; border-top:1px solid var(--panel-border); color:var(--text-dimmer); font-family:var(--mono); font-size:.62rem; line-height:1.7; }
+    .credits strong { color:var(--text-dim); font-weight:600; }
+    .complete { display:flex; align-items:center; gap:.45rem; margin-top:1.1rem; color:var(--success); font-family:var(--mono); font-size:.66rem; font-weight:600; letter-spacing:.08em; }
+    .complete i { width:.45rem; height:.45rem; border-radius:50%; background:var(--success); box-shadow:0 0 7px var(--success-glow); }
+    .console { margin-top:1.5rem; border:1px solid rgba(255,255,255,.06); border-radius:6px; background:#000; overflow:hidden; width:100%; }
+    .console-head { display:flex; justify-content:space-between; padding:.8rem .9rem; border-bottom:1px solid rgba(255,255,255,.06); color:var(--text-dim); font-family:var(--mono); font-size:.66rem; font-weight:600; letter-spacing:.12em; }
+    .status { color:var(--success); }
+    #logContainer { min-height:15rem; padding:.7rem .8rem; background:#000; color:#9aabc0; font-family:var(--mono); font-size:.7rem; line-height:1.5; }
+    .log { display:grid; grid-template-columns:5rem minmax(0,1fr); gap:.6rem; }
+    .log span { overflow-wrap:anywhere; }
+    .log time { color:#4b657d; } .log.info { color:var(--accent); } .log.ok { color:var(--success); }
+    .console-foot { display:flex; justify-content:space-between; padding:.65rem .9rem; border-top:1px solid rgba(255,255,255,.06); color:var(--text-dimmer); font-family:var(--mono); font-size:.62rem; letter-spacing:.08em; }
+    #previewNote { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); font-family:var(--mono); font-size:.68rem; color:var(--text-dimmer); z-index:5; text-align:center; }
+    /* Keep this preview in one normal flow at every browser scale. */
+    html, body { height:auto; min-height:100%; }
+    body { display:block; overflow:auto; padding:5rem 0 4rem; }
+    main { display:block !important; width:min(42rem,calc(100% - 2rem)); height:auto !important; max-height:none !important; margin:0 auto; columns:1 auto !important; column-count:1 !important; column-width:auto !important; }
+    .header, .identity, .console, #logContainer, .credits { position:static !important; transform:none !important; }
+    .header { display:flex !important; }
+    .identity, .console, #logContainer { display:block !important; }
+    @media (max-width:760px) { #demoBar { position:static; } body { height:auto; min-height:100%; display:block; overflow:auto; padding-bottom:3rem; } main { margin:1rem; width:auto; max-height:none; } .identity { margin-bottom:0; } .header { flex-direction:column; } #previewNote { position:static; transform:none; padding:1rem; } }
+  </style>
+</head>
+<body>
+  <div id="demoBar"><span>Preview</span><button type="button" class="active" data-state="complete">Complete</button><button type="button" data-state="running">Running</button></div>
+  <div class="bg-grid"></div><div class="bg-scan"></div>
+  <main class="complete">
+    <header class="header"><div class="kicker"><span class="dot"></span><b>ELNINO AUTOLOADER</b> // ELNINO</div><div class="firmware">FW 14.00 - 14.40</div></header>
+    <section class="identity">
+      <h1>ElNino</h1>
+      <p class="creator-credit">by <a href="https://github.com/BreadJS/elnino">BreadJS</a> &amp; <strong>Ascend</strong></p>
+      <div class="credits"><strong>SSN (Jaden Miller)</strong> — Gave us userland R/W<br><strong>TFujiwara</strong> — Gave NaN subscription for GLM 5.3<br><strong>discodrew</strong> — For using Claude subscription<br><strong>UnknownLabs community</strong> — Thanks for the ride and the fun calls.</div>
+    </section>
+    <section class="console"><div class="console-head"><span>JAILBREAK LOG</span><span class="status">COMPLETE</span></div><div id="logContainer"><div class="log info"><time>00:00:02</time><span>Detected PS5 firmware 14.23</span></div><div class="log"><time>00:00:04</time><span>FontRanges: observer client found</span></div><div class="log"><time>00:00:07</time><span>Native context established</span></div><div class="log ok"><time>00:00:09</time><span>Jailbreak complete</span></div><div class="log ok"><time>00:00:10</time><span>elfldr listener ready on 9021</span></div></div><div class="console-foot"><span>CONSOLE OUTPUT</span><span>5 EVENTS</span></div></section>
+  </main>
+  <script>
+    (function () {
+      var main = document.querySelector('main');
+      var log = document.getElementById('logContainer');
+      var buttons = document.querySelectorAll('#demoBar button');
+      function setState(state) {
+        for (var i = 0; i < buttons.length; i++) buttons[i].classList.toggle('active', buttons[i].getAttribute('data-state') === state);
+        if (state === 'running') { main.className = ''; main.querySelector('.status').textContent = 'RUNNING'; log.innerHTML = '<div class="log info"><time>00:00:02</time><span>FontRanges: observer client found</span></div><div class="log"><time>00:00:04</time><span>Waiting for native context…</span></div>'; }
+        else { main.className = 'complete'; main.querySelector('.status').textContent = 'COMPLETE'; log.innerHTML = '<div class="log info"><time>00:00:02</time><span>Detected PS5 firmware 14.23</span></div><div class="log"><time>00:00:04</time><span>FontRanges: observer client found</span></div><div class="log"><time>00:00:07</time><span>Native context established</span></div><div class="log ok"><time>00:00:09</time><span>Jailbreak complete</span></div><div class="log ok"><time>00:00:10</time><span>elfldr listener ready on 9021</span></div>'; }
+      }
+      for (var i = 0; i < buttons.length; i++) buttons[i].onclick = function () { setState(this.getAttribute('data-state')); };
+    }());
+  </script>
+</body>
+</html>

@@ -51,7 +51,7 @@
     <div class="kicker"><span class="dot"></span><b>ELNINO AUTOLOADER</b> // LAUNCHER</div>
     <p id="status">Loading...</p>
     <p id="detail"></p>
-    <div class="meta"><strong>CACHED</strong><span>14.22 / 14.23</span></div>
+    <div class="meta"><strong>CACHED</strong><span>14.00 - 14.40</span></div>
     <div id="actions" hidden><button id="autoButton" type="button">ElNino + Auto Payload Manager</button></div>
     <div class="offline"><span>OFFLINE</span><span>LOCAL LAUNCHER</span></div>
     <div class="credits" aria-label="Credits"><div>CHAIN <a href="https://github.com/BreadJS/elnino">BreadJS</a> + <strong>Ascend</strong></div><div>ORIGINAL <a href="https://github.com/itsPLK/ps5-webkit-autoloader">PLK WebKit Autoloader</a></div><div><strong>SSN</strong> · <strong>TFujiwara</strong> · <strong>discodrew</strong> · <strong>UnknownLabs community</strong></div><div>BUILT BY <strong>Codex</strong> + <strong>HoLaS</strong></div></div>
@@ -73,13 +73,13 @@
     // No firmware detected at all (a plain desktop preview with no ?fw= either)
     // is treated the same as a covered firmware, matching the server's own
     // desktop-preview allowance in firmware_supported().
-    var elninoCovered = !match || (fwNum >= 14.00 && fwNum <= 14.23);
+    var elninoCovered = !match || (fwNum >= 14.00 && fwNum <= 14.40);
 
     if (match && !elninoCovered) {
       panel.className = 'error';
       status.className = 'error';
       status.textContent = 'Unsupported firmware ' + match[1];
-      detail.textContent = 'Supported firmware: 14.00-14.23.';
+      detail.textContent = 'Supported firmware: 14.00-14.40.';
       return;
     }
 

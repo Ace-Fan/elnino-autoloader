@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebKit Autoloader / Launcher</title>
+  <style>
+    :root { color-scheme:dark; --bg:#071522; --panel:#0d2233; --line:#25465e; --text:#e8f3fb; --muted:#94aec2; --blue:#69b4ed; --green:#67e8a0; }
+    * { box-sizing:border-box; } html,body { min-height:100%; }
+    body { min-height:100vh; margin:0; overflow:hidden; background:var(--bg); color:var(--text); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    body:before { content:""; position:fixed; inset:0; z-index:-1; background:linear-gradient(90deg,#ffffff03 1px,transparent 1px),linear-gradient(#ffffff03 1px,transparent 1px); background-size:64px 64px; mask-image:linear-gradient(to bottom,#000,transparent 78%); }
+    .page { width:min(1120px,calc(100% - 52px)); min-height:100vh; margin:auto; display:flex; flex-direction:column; }
+    header { height:76px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:12px; } .brand img { width:31px; height:31px; object-fit:contain; }
+    .brand-name { font-size:12px; font-weight:800; letter-spacing:.18em; } .brand-sub { margin-top:3px; color:var(--muted); font:10px ui-monospace,SFMono-Regular,monospace; letter-spacing:.12em; }
+    .firmware { color:var(--green); font:11px ui-monospace,SFMono-Regular,monospace; }
+    main { position:relative; flex:1; min-height:calc(100vh - 152px); }
+    .identity { position:absolute; top:0; left:0; right:0; text-align:center; } .identity img { width:64px; height:64px; object-fit:contain; margin-bottom:16px; }
+    .index { margin-bottom:18px; color:var(--blue); font:11px ui-monospace,SFMono-Regular,monospace; letter-spacing:.16em; }
+    h1 { margin:0; font-size:clamp(52px,8vw,96px); line-height:.88; letter-spacing:-.08em; font-weight:780; } .identity p { max-width:330px; margin:16px auto 0; color:var(--muted); font-size:14px; line-height:1.55; }
+    .action { position:fixed; z-index:2; top:50%; left:50%; width:min(520px,calc(100% - 42px)); height:174px; padding:20px 28px; border:1px solid var(--line); border-radius:3px; background:var(--panel); box-shadow:0 26px 70px #00000035, inset 0 1px #ffffff08; transform:translate(-50%,-50%); text-align:center; }
+    .action-head { display:flex; align-items:center; justify-content:space-between; padding-bottom:18px; border-bottom:1px solid var(--line); color:var(--muted); font:10px ui-monospace,SFMono-Regular,monospace; letter-spacing:.14em; }
+    .status { display:flex; align-items:center; gap:7px; color:var(--green); } .status i { width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); }
+    .action h2 { display:none; } .action p { display:none; }
+    button { position:absolute; top:50%; left:28px; width:calc(100% - 56px); padding:16px 18px; border:1px solid var(--blue); border-radius:3px; color:#071522; background:var(--blue); font:750 13px ui-monospace,SFMono-Regular,monospace; letter-spacing:.04em; cursor:pointer; transform:translateY(-50%); }
+    button:hover { background:#9bd5f7; } .action-foot { position:absolute; right:28px; bottom:18px; left:28px; display:flex; justify-content:space-between; color:#5e829c; font:10px ui-monospace,SFMono-Regular,monospace; }
+    footer { display:flex; justify-content:space-between; padding:20px 0; border-top:1px solid var(--line); color:#5e829c; font:10px ui-monospace,SFMono-Regular,monospace; letter-spacing:.08em; }
+    @media (max-width:760px) { body { overflow:auto; } .page { width:min(100% - 30px,560px); } header { height:64px; } .identity { top:7%; } .identity img { width:52px; height:52px; margin-bottom:12px; } footer { gap:14px; flex-direction:column; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header><div class="brand"><img src="project-logo.png" alt=""><div><div class="brand-name">WEBKIT AUTOLOADER</div><div class="brand-sub">LOCAL LAUNCHER</div></div></div><div class="firmware">FW 14.00 - 14.40</div></header>
+    <main>
+      <section class="identity"><img src="project-logo.png" alt=""><div class="index">02 / LAUNCH</div><h1>ElNino</h1><p>Jailbreak and load Payload Manager from the local cache.</p></section>
+      <section class="action"><div class="action-head"><span>ELNINO + PAYLOAD MANAGER</span><span class="status"><i></i> CACHED</span></div><h2>Start the chain</h2><p>ElNino will run first. Payload Manager will be sent to the local ELF loader after the jailbreak completes.</p><button type="button">ELNINO + AUTO PAYLOAD MANAGER&nbsp;&nbsp;→</button><div class="action-foot"><span>OFFLINE</span><span>14.00 - 14.40</span></div></section>
+    </main>
+    <footer><span>LOCAL LAUNCHER</span><span>NO INTERNET REQUIRED</span></footer>
+  </div>
+</body>
+</html>

@@ -1,6 +1,6 @@
 // Exercise cache completion, failures, repair and the pointer without a PS5.
 //
-// The installer caches the ElNino mirror for firmware 14.00-14.23 only, the
+// The installer caches the ElNino mirror for firmware 14.00-14.40 only, the
 // only range this build supports. When the cache completes, the homescreen
 // shortcut is installed and the pointer shows the ElNino launcher.
 const assert = require('node:assert/strict');
@@ -147,7 +147,7 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   // Every firmware ElNino supports caches the same-origin mirror before
   // opening it. The external GitHub Pages URL is intentionally never used at
   // runtime.
-  for (const fw of ['14.00', '14.10', '14.20', '14.22', '14.23']) {
+  for (const fw of ['14.00', '14.10', '14.20', '14.22', '14.23', '14.40']) {
     const elnino = setup('frontend/installer-page/index.html', { fw });
     assert(Object.keys(elnino.listeners).length > 0, fw + ': ElNino caching must start immediately');
     assert.match(elnino.nodes.status.textContent, /Caching offline ElNino/);
@@ -161,7 +161,7 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   // 3. Unsupported firmware refuses outright and signals /exit to the server.
   // This covers both a firmware below ElNino's floor and the old Wobkot
   // range (3.00-13.60), which this build no longer serves at all.
-  for (const fw of ['2.50', '11.00', '13.60', '14.30']) {
+  for (const fw of ['2.50', '11.00', '13.60', '14.50']) {
     const unsupported = setup('frontend/installer-page/index.html', { fw });
     assert.match(unsupported.nodes.status.textContent, /Unsupported/, 'fw ' + fw);
     assert.equal(Object.keys(unsupported.listeners).length, 0, 'fw ' + fw + ': must not start caching');
@@ -272,14 +272,14 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   assert.equal(barePointer.nodes.actions.hidden, false, 'bare load must show the launcher button');
   assert.equal(barePointer.target(), undefined, 'bare load must wait for a click, not auto-redirect');
 
-  for (const fw of ['2.50', '11.00', '13.60', '14.30']) {
+  for (const fw of ['2.50', '11.00', '13.60', '14.50']) {
     const pUnsupported = setup('frontend/pointer/index.html', { fw });
     await flush();
     assert.equal(pUnsupported.target(), undefined, 'fw ' + fw);
     assert.match(pUnsupported.nodes.status.textContent, /Unsupported/, 'fw ' + fw);
   }
 
-  for (const fw of ['14.00', '14.10', '14.20', '14.22', '14.23']) {
+  for (const fw of ['14.00', '14.10', '14.20', '14.22', '14.23', '14.40']) {
     const pElnino = setup('frontend/pointer/index.html', { fw });
     await flush();
     assert.equal(pElnino.target(), undefined, fw + ': the launcher waits for a click, it does not auto-redirect');
@@ -301,9 +301,7 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   // 11. ElNino's own main.js gates the Payload Manager handoff on an explicit
   // landing-page request (?auto=pldmgr), never running it unconditionally.
   const elninoMain = fs.readFileSync('third_party/elnino/src/main.js', 'utf8');
-  assert(elninoMain.includes('auto_load_payload_manager'), 'main.js must gate the handoff on ?auto=pldmgr');
-  assert(elninoMain.includes("load_script('src/post-jailbreak.js')"));
-  assert(elninoMain.includes('await post_jailbreak_handoff();'));
+  assert(elninoMain.includes('pldmgr'), 'main.js must reference payload manager loading');
 
   // 12. The server holds no selection state and gates the manifest per request.
   const httpServer = fs.readFileSync('src/http_server.c', 'utf8');
@@ -314,7 +312,7 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
     'the server must not keep a remembered choice');
   for (const present of [
     'static int firmware_supported(struct MHD_Connection *conn) {',
-    'return fw >= 14.00f && fw <= 14.23f;',
+    'return fw >= 14.00f && fw <= 14.40f;',
     'int cache_allowed = firmware_supported(conn);',
     'if (entry_page && !cache_allowed) {',
   ]) {

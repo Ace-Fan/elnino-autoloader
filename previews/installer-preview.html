@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebKit Autoloader / Installer</title>
+  <style>
+    :root { color-scheme: dark; --bg:#071522; --panel:#0d2233; --line:#25465e; --text:#e8f3fb; --muted:#94aec2; --blue:#69b4ed; --green:#67e8a0; }
+    * { box-sizing:border-box; } html,body { min-height:100%; }
+    body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    body:before { content:""; position:fixed; inset:0; z-index:-1; background:linear-gradient(90deg,#ffffff03 1px,transparent 1px),linear-gradient(#ffffff03 1px,transparent 1px); background-size:64px 64px; mask-image:linear-gradient(to bottom,#000,transparent 78%); }
+    .page { width:min(1120px,calc(100% - 52px)); min-height:100vh; margin:auto; display:flex; flex-direction:column; }
+    header { height:76px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:12px; } .brand img { width:31px; height:31px; object-fit:contain; }
+    .brand-name { font-size:12px; font-weight:800; letter-spacing:.18em; } .brand-sub { margin-top:3px; color:var(--muted); font:10px ui-monospace,SFMono-Regular,monospace; letter-spacing:.12em; }
+    .version { color:var(--muted); font:11px ui-monospace,SFMono-Regular,monospace; }
+    main { flex:1; display:grid; grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr); gap:1px; align-items:center; }
+    .primary { padding:70px 76px 70px 0; } .index { margin-bottom:20px; color:var(--blue); font:11px ui-monospace,SFMono-Regular,monospace; letter-spacing:.16em; }
+    h1 { max-width:590px; margin:0; font-size:clamp(42px,6vw,76px); line-height:.96; letter-spacing:-.065em; font-weight:780; }
+    .description { max-width:500px; margin:24px 0 42px; color:var(--muted); font-size:16px; line-height:1.65; }
+    .progress-meta { display:flex; align-items:baseline; justify-content:space-between; max-width:570px; margin-bottom:10px; font:12px ui-monospace,SFMono-Regular,monospace; }
+    .progress-meta strong { color:var(--text); font-weight:500; } .progress-meta span { color:var(--blue); font-size:18px; font-weight:700; }
+    .track { max-width:570px; height:5px; overflow:hidden; background:#173249; } .fill { width:68%; height:100%; background:var(--blue); box-shadow:0 0 18px #69b4ed99; }
+    .progress-foot { display:flex; justify-content:space-between; max-width:570px; margin-top:10px; color:var(--muted); font:10px ui-monospace,SFMono-Regular,monospace; }
+    button { margin-top:38px; padding:14px 24px; border:1px solid var(--blue); border-radius:3px; color:#071522; background:var(--blue); font:700 13px ui-monospace,SFMono-Regular,monospace; letter-spacing:.04em; cursor:pointer; }
+    button:hover { background:#9bd5f7; }
+    .side { border-left:1px solid var(--line); padding:0 0 0 30px; } .side-head { display:flex; justify-content:space-between; padding:0 0 14px; border-bottom:1px solid var(--line); color:var(--muted); font:10px ui-monospace,SFMono-Regular,monospace; letter-spacing:.12em; }
+    .asset { display:grid; grid-template-columns:10px 1fr auto; align-items:center; gap:11px; min-height:62px; border-bottom:1px solid #25465e80; }
+    .asset-dot { width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 9px var(--green); } .asset-name { font:12px ui-monospace,SFMono-Regular,monospace; }
+    .asset-path { margin-top:4px; color:var(--muted); font:10px ui-monospace,SFMono-Regular,monospace; } .asset-state { color:var(--green); font:10px ui-monospace,SFMono-Regular,monospace; }
+    .terminal { margin-top:30px; padding:16px; border:1px solid var(--line); background:#06101a; font:11px/1.8 ui-monospace,SFMono-Regular,monospace; }
+    .terminal-title { margin-bottom:8px; color:var(--muted); } .terminal-line { color:#b6c8d6; } .terminal-line span { color:#5e829c; } .terminal-line.ok { color:var(--green); }
+    footer { display:flex; justify-content:space-between; padding:20px 0; border-top:1px solid var(--line); color:#5e829c; font:10px ui-monospace,SFMono-Regular,monospace; letter-spacing:.08em; }
+    @media (max-width:760px) { .page { width:min(100% - 30px,560px); } header { height:64px; } main { display:block; } .primary { padding:52px 0 44px; } .side { padding:28px 0 50px; border-top:1px solid var(--line); border-left:0; } footer { gap:14px; flex-direction:column; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header><div class="brand"><img src="project-logo.png" alt=""><div><div class="brand-name">WEBKIT AUTOLOADER</div><div class="brand-sub">INSTALLER / OFFLINE CACHE</div></div></div><div class="version">v0.9.1-dev</div></header>
+    <main>
+      <section class="primary"><div class="index">01 / CACHE</div><h1>Install the offline launcher.</h1><p class="description">Cache the launcher, ElNino, and Payload Manager on this PS5. The homescreen shortcut will use these local files after setup.</p><div class="progress-meta"><strong>CACHING FILES</strong><span>68%</span></div><div class="track"><div class="fill"></div></div><div class="progress-foot"><span>42 / 61 files</span><span>VERIFYING MANIFEST</span></div><button type="button">START CACHING&nbsp;&nbsp;→</button></section>
+      <aside class="side"><div class="side-head"><span>ASSET MANIFEST</span><span>3 / 3</span></div><div class="asset"><i class="asset-dot"></i><div><div class="asset-name">ElNino</div><div class="asset-path">/elnino/index.html</div></div><span class="asset-state">READY</span></div><div class="asset"><i class="asset-dot"></i><div><div class="asset-name">Payload Manager</div><div class="asset-path">/elnino/pldmgr-ng_v0.7.8.elf</div></div><span class="asset-state">READY</span></div><div class="asset"><i class="asset-dot"></i><div><div class="asset-name">Homescreen app</div><div class="asset-path">/app/index.html</div></div><span class="asset-state">PENDING</span></div><div class="terminal"><div class="terminal-title">INSTALLER LOG</div><div class="terminal-line"><span>02:34:12</span>&nbsp; ElNino cached</div><div class="terminal-line"><span>02:34:13</span>&nbsp; Payload Manager cached</div><div class="terminal-line ok"><span>02:34:14</span>&nbsp; manifest verified</div></div></aside>
+    </main>
+    <footer><span>PS5 14.00 - 14.40</span><span>LOCAL INSTALLER</span></footer>
+  </div>
+</body>
+</html>
