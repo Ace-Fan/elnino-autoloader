@@ -15,13 +15,13 @@
 
 ## Why WebKit Autoloader?
 
-WebKit exploits are usually loaded by pointing your PS5's DNS at some server hosted by someone on the internet. That means you're putting your trust in whoever runs that server — and if it goes down, changes, or disappears, your setup breaks.
+WebKit exploits are usually loaded by pointing your PS5's DNS at some server hosted by someone on the internet. That means you're putting your trust in whoever runs that server, and if it goes down, changes, or disappears, your setup breaks.
 
 This autoloader does it differently:
 
 - **Fully offline after a one-time install.** The [ElNino](https://github.com/BreadJS/elnino) site is mirrored into the cache, so after the install everything is served straight from your PS5 and does not depend on GitHub Pages being reachable.
-- **One-time setup, then a homescreen shortcut.** Once it's installed, you don't need the internet for ElNino itself — just launch "WebKit Autoloader" from the homescreen and you're done.
-- **Payloads loaded the way you already know.** After the exploit chain runs, your payloads are sent just like in [Y2JB](https://github.com/itsPLK/ps5-y2jb-autoloader) / [BD-JB](https://github.com/itsPLK/ps5-bdjb-autoloader) / [Lua](https://github.com/itsPLK/ps5-lua-autoloader) autoloaders — via **Payload Manager**, or a custom `autoload.txt`.
+- **One-time setup, then a homescreen shortcut.** Once it's installed, you don't need the internet for ElNino itself, just launch "WebKit Autoloader" from the homescreen and you're done.
+- **Payloads loaded the way you already know.** After the exploit chain runs, your payloads are sent just like in [Y2JB](https://github.com/itsPLK/ps5-y2jb-autoloader) / [BD-JB](https://github.com/itsPLK/ps5-bdjb-autoloader) / [Lua](https://github.com/itsPLK/ps5-lua-autoloader) autoloaders, via **Payload Manager**, or a custom `autoload.txt`.
 
 
 ## Setup Instructions
@@ -48,7 +48,7 @@ automatically handing off to Payload Manager. If the chain fails instead, a
 "Back to start" button on the error banner takes you back to the landing page
 to retry (after restarting the PS5, if the failure happened mid-chain).
 
-> **Note:** Payload Manager also has its own built-in autoload feature, which lets you configure payloads to load automatically on startup — all managed through its web UI. This is separate from the `autoload.txt` mechanism described below.
+> **Note:** Payload Manager also has its own built-in autoload feature, which lets you configure payloads to load automatically on startup, all managed through its web UI. This is separate from the `autoload.txt` mechanism described below.
 
 ---
 
@@ -59,7 +59,7 @@ For a fixed, automated payload chain, you can configure payloads manually:
 - Create a directory named `ps5_autoloader`.
 - Inside this directory, place your `.elf` / `.bin` files, and an `autoload.txt` file.
   - In `autoload.txt`, list the files you want to load, one filename per line.
-  - Filenames are case-sensitive — ensure each name exactly matches the file.
+  - Filenames are case-sensitive: ensure each name exactly matches the file.
   - You can add lines like `!1000` to make the loader wait 1000 ms before sending the next payload.
 - Put the `ps5_autoloader` directory in one of these locations (priority order - highest first):
   - Root of a USB drive
@@ -120,8 +120,8 @@ See [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Credits
 
-* **[BreadJS](https://github.com/BreadJS)** & **Ascend** — [ElNino](https://github.com/BreadJS/elnino), the jailbreak chain this project caches and launches
-* **[john-tornblom](https://github.com/john-tornblom)** — [ps5-payload-sdk](https://github.com/ps5-payload-dev/sdk/) and [elfldr](https://github.com/ps5-payload-dev/elfldr)
+* **[BreadJS](https://github.com/BreadJS)** & **Ascend**: [ElNino](https://github.com/BreadJS/elnino), the jailbreak chain this project caches and launches
+* **[john-tornblom](https://github.com/john-tornblom)**: [ps5-payload-sdk](https://github.com/ps5-payload-dev/sdk/) and [elfldr](https://github.com/ps5-payload-dev/elfldr)
 * See [ps5-webkit-remote-loader](https://github.com/itsPLK/ps5-webkit-remote-loader) for runtime and toolchain credits.
 * Everyone else contributing to the PS5 homebrew scene.
 
