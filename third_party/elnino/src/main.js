@@ -27,24 +27,24 @@ window.onunhandledrejection = function (event) {
 
 //#region Loader
 const LOAD_TIMEOUT_MS = 15000;
-const PAYLOAD_MANAGER_URL = 'http://127.0.0.1:8084/';
+const CACHE_TAG = String(Date.now());
 
-async function payload_manager_is_running() {
-  try {
-    // Payload Manager exposes a normal HTTP dashboard on 8084. A no-cors
-    // request lets us distinguish a live local service from connection refusal
-    // without reading cross-origin response data or touching elfldr:9021.
-    await Promise.race([
-      fetch(PAYLOAD_MANAGER_URL, { mode: 'no-cors', cache: 'no-store' }),
-      new Promise((resolve, reject) => setTimeout(() => reject(new Error('probe timeout')), 1200)),
-    ]);
-    return true;
-  } catch (ignore) {
-    return false;
-  }
-}
+// Base URL for the rest of the src/ chain. Derived from where main.js itself
+// was loaded from, so if index.html fell back to the GitHub Pages copy of
+// main.js, its dependencies are pulled from the same origin rather than from
+// the (possibly broken) host the page is served on.
+const CHAIN_BASE = (function () {
+  const self = document.currentScript && document.currentScript.src;
+  // Strip the trailing "src/main.js" (and any query string) to get the root
+  // that contains the src/ directory.
+  const m = self && self.match(/^(.*\/)src\/main\.js(?:\?.*)?$/);
+  return m ? m[1] : '';
+})();
 
 function load_script(src) {
+  if (CHAIN_BASE && src.indexOf('://') === -1) {
+    src = CHAIN_BASE + src;
+  }
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
     const timer = setTimeout(() => {
@@ -59,9 +59,7 @@ function load_script(src) {
       script.remove();
     }
 
-    // These files are individually listed in AppCache. Do not add a cache
-    // buster: offline PS5 launches must request the exact manifest URL.
-    script.src = src;
+    script.src = src.includes('?') ? src : `${src}?v=${CACHE_TAG}`;
     script.onload = () => {
       cleanup();
       resolve();
@@ -80,17 +78,6 @@ function load_script(src) {
 async function main() {
   await load_script('src/core.js');
   logger.init();
-
-  if (await payload_manager_is_running()) {
-    logger.info('PS5 is already jailbroken: Payload Manager is already running on port 8084.');
-    show_already_jailbroken();
-    return;
-  }
-
-  const auto_load_payload_manager = /(?:\?|&)auto=pldmgr\b/.test(window.location.search);
-  // The new auto mode uses the browser HTTP handoff after success. It must not
-  // activate the old native preflight guard in the boot script.
-  window.__ELNINO_LOAD_PAYLOAD_MANAGER = false;
 
   version.init();
 
@@ -150,13 +137,26 @@ async function main() {
   show_success();
   logger.info(`pid = ${result.verdict}`);
 
-  // Only the landing page's combined launcher enables this automatic handoff.
-  // ElNino itself has no secondary Payload Manager button.
-  if (auto_load_payload_manager) {
-    await show_handoff_countdown(3);
-    await load_script('src/post-jailbreak.js');
-    logger.info('Loading Payload Manager through the local elfldr handoff...');
-    await post_jailbreak_handoff();
+  // Chain is done and elfldr is up on 127.0.0.1:9021. Auto-load the Payload
+  // Manager the same way the working button does: a TOP-LEVEL NAVIGATION to
+  // elfldr's ?uri endpoint (NOT XHR -- a navigation to http://127.0.0.1 is not
+  // mixed-content-blocked, so this works from https/GitHub too). elfldr
+  // downloads + spawns pldmgr itself. We wait a moment so elfldr has bound 9021.
+  try {
+    // NOTE: must be an UNCOMPRESSED host. GitHub Pages (and many CDNs) gzip
+    // this .elf (Content-Encoding: gzip), which elfldr's sceHttp fetch cannot
+    // handle -- it mallocs Content-Length (the COMPRESSED size) and reads gzip
+    // bytes, so the ELF is corrupt/truncated. raw.githubusercontent.com serves
+    // it raw: application/octet-stream, real Content-Length, no gzip, 200 direct
+    // (no redirect). Change the owner/repo/branch here if you fork or rename.
+    const pmUrl = 'https://raw.githubusercontent.com/BreadJS/elnino/main/payloads/pldmgr_v0.6.6.elf';
+    const dest = 'http://127.0.0.1:9021/?uri=' + encodeURIComponent(pmUrl);
+    logger.info('');
+    logger.info('=== Jailbreak complete — loading PS5 Payload Manager v0.6.6 now… ===');
+    logger.info(`via elfldr: ${dest}`);
+    setTimeout(() => { try { window.location.href = dest; } catch (e) {} }, 3000);
+  } catch (e) {
+    logger.error(`pldmgr autoload: ${(e && e.message) || e}`);
   }
 }
 //#endregion
@@ -193,48 +193,6 @@ function show_success() {
       el.hidden = false;
     }
     set_status('Jailbroken');
-  } catch (ignore) {}
-}
-
-// Appended into the success banner, next to the success message, to count
-// down out loud before the automatic Payload Manager handoff actually runs.
-function show_handoff_countdown(seconds) {
-  return new Promise((resolve) => {
-    try {
-      const el = document.getElementById('success-banner');
-      if (!el) {
-        resolve();
-        return;
-      }
-      const span = document.createElement('span');
-      span.id = 'handoff-countdown';
-      el.appendChild(span);
-      let remaining = seconds;
-      const tick = () => {
-        if (remaining <= 0) {
-          resolve();
-          return;
-        }
-        span.textContent = ` Loading Payload Manager in ${remaining}...`;
-        remaining -= 1;
-        setTimeout(tick, 1000);
-      };
-      tick();
-    } catch (ignore) {
-      resolve();
-    }
-  });
-}
-
-function show_already_jailbroken() {
-  try {
-    const el = document.getElementById('success-banner');
-    if (el) {
-      el.innerHTML =
-        '\u2705 <strong>PS5 is already jailbroken.</strong> Payload Manager is already running on port 8084.';
-      el.hidden = false;
-    }
-    set_status('Already jailbroken');
   } catch (ignore) {}
 }
 //#endregion
