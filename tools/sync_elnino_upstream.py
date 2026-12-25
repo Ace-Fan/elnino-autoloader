@@ -82,12 +82,13 @@ LOCAL_PATCHES = {
 # autoload target can never silently fall back to the original Payload Manager.
 POST_JAILBREAK_JS = """// Offline Payload Manager handoff after a successful jailbreak.
 //
-// The installer staged a firmware-patched Payload Manager at
-// /data/elnino/pldmgr.elf (plus Payload Manager NG at /data/elnino/pldmgr-ng.elf).
-// Once the chain finishes elfldr listens on 127.0.0.1:9021 and its ?uri= endpoint
-// reads local files (file:/...), so the handoff below needs no network at all.
+// The installer staged the firmware-patched Payload Manager NG at
+// /data/elnino/pldmgr.elf. Once the chain finishes, elfldr listens on
+// 127.0.0.1:9021 and its ?uri= endpoint reads local files (file:/...), so this
+// handoff needs no network at all. (The upstream v0.6 elfldr POST patch drops
+// firmware 14.40/14.42 support, so we keep ElNino's elfldr and the file URI.)
 const HANDOFF_URI = '%(uri)s';
-const ELFLDR_START_DELAY_MS = 3000;
+const ELFLDR_START_DELAY_MS = 500;
 
 function sleep_ms(milliseconds) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));

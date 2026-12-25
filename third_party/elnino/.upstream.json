@@ -1,10 +1,10 @@
 {
   "repo": "BreadJS/elnino",
   "ref": "main",
-  "sha": "d4d069df6a87c93348f87028e94632df291490c2",
-  "committed_at": "2026-12-24T20:01:06Z",
-  "commit_message": "docs: Add 14.42 to the supported firmware table",
-  "synced_at": "2026-12-24T21:40:45Z",
+  "sha": "8f31ebde107afa98dbda9a8f5ab47c6e0e87f42e",
+  "committed_at": "2026-12-24T22:39:02Z",
+  "commit_message": "Merge pull request #52 from feruzabad/docs/readme-14.42-summary",
+  "synced_at": "2026-12-25T05:21:44Z",
   "firmwares": [
     "14.00",
     "14.10",

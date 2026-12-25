@@ -11,6 +11,10 @@ All notable changes to this project will be documented in this file.
   the browser titles, page credits/footers and the Payload Manager NG UI.
 
 ### Changed
+* Synced vendored `BreadJS/elnino` to `8f31ebde` (docs-only: README firmware
+  summary now lists 14.42 and 14.40). `amrly02/elnino-autoloader` `main`
+  remains at v0.6 (`405de78`), already merged into this fork. No functional
+  code changed, so the v0.6.2-fix installer ELF remains current.
 * ElNino page title now reads `PS5 14.40 / 14.42 FontRanges native bootstrap`
   instead of upstream's outdated `14.22 / 14.23` (kept in place by the sync tool).
 * Synced with `amrly02/elnino-autoloader` v0.6 (`405de78`): `main.js` now detects
