@@ -11,8 +11,8 @@ After the jailbreak succeeds and elfldr is listening on `127.0.0.1:9021`, the pa
 
 ## Download
 
-- Release page: [elnino-v1.0.3](https://github.com/eymenhuda/elnino-autoloader/releases/tag/elnino-v1.0.3)
-- Installer ELF: [`eymenhuda-elninoautoloader.elf`](https://github.com/eymenhuda/elnino-autoloader/releases/download/elnino-v1.0.3/eymenhuda-elninoautoloader.elf)
+- Release page: [elnino-v1.0.4](https://github.com/eymenhuda/elnino-autoloader/releases/tag/elnino-v1.0.4)
+- Installer ELF: [`eymenhuda-elninoautoloader.elf`](https://github.com/eymenhuda/elnino-autoloader/releases/download/elnino-v1.0.4/eymenhuda-elninoautoloader.elf)
 
 ## Features
 
@@ -64,6 +64,7 @@ ElNino's own timing/tuning switches (`?timing=0`, `?wait=<ms>`, `?spin=<ms>`, `?
 
 ## What changed from upstream ps5-webkit-autoloader
 
+- **v1.0.4:** UI polish: single **Consolas** font across the whole interface, payload logos keep their original colors, thinner box frames, flat corners and a black & white UI (minimal monochrome theme).
 - **v1.0.3:** switched the embedded payload from Payload Manager NG to the original **Payload Manager v0.6.6**, rebuilt with the latest PS5 Payload SDK (`dfcd88c`, firmware **1.00-14.42**) and a minimal monochrome UI (flat corners, single font, black & white only).
 - **v1.0.2:** embedded the unified autoloader and installed it to `/data/elnino_autoloader/autoload.elf`; the page now uses `file:/` handoff, fully offline.
 - **v1.0.1:** updated `frontend/elnino` with upstream ElNino 14.42 support (offsets `14.42.js`, boot/FontRanges `14.40 || 14.42` branches, commits `3a15add` and `d5c21ce`).
@@ -73,7 +74,7 @@ ElNino's own timing/tuning switches (`?timing=0`, `?wait=<ms>`, `?spin=<ms>`, `?
 - Branding and identity: app name **ElNino eymenhuda's Fork**, title ID `ELNA00001`, port `18182`, process name `elna.elf`, logo from `project-logo.png` (`assets/icon0.png` is a committed 512×512 copy), version bumped to `1.0.1`.
 - ElNino page adapted for offline AppCache use (fixed `src/main.js`, no cache-busting `?v=` query strings, no remote fallback, no `boot.original.js`/`boot.js` staged).
 - `src/main.js` hands off to the bundled unified-autoloader ELF (`payloads/autoload.elf`, v0.1.8 with original Payload Manager v0.6.6 for 14.00-14.42) via elfldr's `?uri=` endpoint, with `?noautoload=1`, `?autoloaddelay=<ms>` and `?autoload=<url>` diagnostics.
-- Added a GitHub Actions workflow (`.github/workflows/build.yml`) that builds `installer.elf` in the PS5 payload SDK Docker image on every push to `main`, uploads it as a build artifact, and publishes `eymenhuda-elninoautoloader.elf` to the `elnino-v1.0.3` release.
+- Added a GitHub Actions workflow (`.github/workflows/build.yml`) that builds `installer.elf` in the PS5 payload SDK Docker image on every push to `main`, uploads it as a build artifact, and publishes `eymenhuda-elninoautoloader.elf` to the `elnino-v1.0.4` release.
 
 ## Repository layout
 
@@ -96,7 +97,7 @@ No local Docker is required. Every push to `main` triggers **GitHub Actions → 
 1. checks out the repository with submodules (`third_party/ps5-webkit-remote-loader`),
 2. builds the SDK Docker image and runs `make clean all` (`BUILD_TYPE=stable`),
 3. uploads `installer.elf` as a build artifact,
-4. copies it to `eymenhuda-elninoautoloader.elf` and uploads it to the `elnino-v1.0.3` release with `--clobber`.
+4. copies it to `eymenhuda-elninoautoloader.elf` and uploads it to the `elnino-v1.0.4` release with `--clobber`.
 
 The build can also be started manually from the Actions tab (`workflow_dispatch`).
 
