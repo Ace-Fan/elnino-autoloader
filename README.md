@@ -1,6 +1,8 @@
 # ElNino eymenhuda's Fork Autoloader
 
-An offline homescreen autoloader for PS5 firmware **14.00 – 14.42**, combining:
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support%20my%20work-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/eymenhuda)
+
+An offline homescreen autoloader for PS5 firmware **14.00 - 14.42**, combining:
 
 - **[ElNino](https://github.com/BreadJS/elnino)** — [eymenhuda's fork](https://github.com/eymenhuda/elnino) as the WebKit + kernel exploit chain, and
 - **[ps5-webkit-autoloader](https://github.com/itsPLK/ps5-webkit-autoloader)** as the installer / AppCache framing.
@@ -110,9 +112,15 @@ The build can also be started manually from the Actions tab (`workflow_dispatch`
 - **Jailbreak succeeds but payloads not loaded** — check the console has internet access for the raw.githubusercontent.com handoff, and that `ps5_autoloader/autoload.txt` is in the USB root or `/data`. With no file, Payload Manager should open instead.
 - **Stuck on result page** — verify you are not using `?noautoload=1`/`?nopld=1` and that the delay is sufficient (`?autoloaddelay=5000`).
 
+## Support my work
+
+If this autoloader saved you time or helped you out, you can buy me a coffee. It goes toward more testing, hardware time and keeping the project free for everyone.
+
+[☕ Buy Me a Coffee](https://buymeacoffee.com/eymenhuda)
+
 ## Credits
 
-- **BreadJS**, **Ascend**, **GK1899** — ElNino
+- **BreadJS**, **Ascend**, **GK1899** - ElNino
 - **eymenhuda** — ElNino fork (speed/timing tuning, monochrome UI, autoloader integration) and this autoloader
 - **itsPLK** — ps5-webkit-autoloader, ps5-unified-autoloader, ps5-elfldr
 - **ufm42, soniciso1, john-tornblom** and contributors — upstream WebKit / Relapse / SDK work
