@@ -64,7 +64,7 @@ ElNino's own timing/tuning switches (`?timing=0`, `?wait=<ms>`, `?spin=<ms>`, `?
 
 ## What changed from upstream ps5-webkit-autoloader
 
-- **v1.0.4:** UI polish: single **Consolas** font across the whole interface, payload logos keep their original colors, thinner box frames, flat corners and a black & white UI (minimal monochrome theme).
+- **v1.0.4:** switched the embedded payload back to the original **Payload Manager v0.6.6** stock theme (no UI theme overrides).
 - **v1.0.3:** switched the embedded payload from Payload Manager NG to the original **Payload Manager v0.6.6**, rebuilt with the latest PS5 Payload SDK (`dfcd88c`, firmware **1.00-14.42**) and a minimal monochrome UI (flat corners, single font, black & white only).
 - **v1.0.2:** embedded the unified autoloader and installed it to `/data/elnino_autoloader/autoload.elf`; the page now uses `file:/` handoff, fully offline.
 - **v1.0.1:** updated `frontend/elnino` with upstream ElNino 14.42 support (offsets `14.42.js`, boot/FontRanges `14.40 || 14.42` branches, commits `3a15add` and `d5c21ce`).
