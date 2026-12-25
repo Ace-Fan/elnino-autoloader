@@ -148,7 +148,7 @@ async function main() {
   try {
     // Diagnostic switches: ?noautoload=1 (or ?nopld=1) skips the handoff and
     // leaves the console on this page; ?autoloaddelay=<ms> changes the wait
-    // (default 3000); ?autoload=<url> overrides the payload ELF URL.
+    // (default 500); ?autoload=<url> overrides the payload ELF URL.
     const params = new URLSearchParams(window.location.search || '');
     if (params.get('noautoload') === '1' || params.get('nopld') === '1') {
       logger.info('Autoload skipped (?noautoload=1) - console stays on this page.');
@@ -157,9 +157,9 @@ async function main() {
     }
     const delayRaw = params.get('autoloaddelay') || params.get('plddelay') || '';
     const delayMatch = /^(\d+)$/.exec(delayRaw);
-    const delay = delayMatch ? Math.max(0, Math.min(60000, Number(delayMatch[1]))) : 3000;
+    const delay = delayMatch ? Math.max(0, Math.min(60000, Number(delayMatch[1]))) : 500;
     // The installer writes the bundled unified autoloader (with Payload
-    // Manager NG embedded) to internal storage, so handoff is fully offline.
+    // Payload Manager v0.6.6 embedded) to internal storage, so handoff is fully offline.
     // elfldr's ?uri= endpoint accepts file:/ paths.
     const defaultUrl = 'file:/data/elnino_autoloader/autoload.elf';
     const payloadUrl = params.get('autoload') || defaultUrl;
