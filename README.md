@@ -13,8 +13,8 @@ After the jailbreak succeeds and elfldr is listening on `127.0.0.1:9021`, the pa
 
 ## Download
 
-- Release page: [elnino-v1.0.7](https://github.com/eymenhuda/elnino-autoloader/releases/tag/elnino-v1.0.7)
-- Installer ELF: [`eymenhuda-elninoautoloader.elf`](https://github.com/eymenhuda/elnino-autoloader/releases/download/elnino-v1.0.7/eymenhuda-elninoautoloader.elf)
+- Release page: [elnino-v1.0.8](https://github.com/Ace-Fan/elnino-autoloader/releases/tag/elnino-v1.0.8)
+- Installer ELF: [`eymenhuda-elninoautoloader.elf`](https://github.com/Ace-Fan/elnino-autoloader/releases/download/elnino-v1.0.8/eymenhuda-elninoautoloader.elf)
 
 ## Features
 
@@ -22,7 +22,7 @@ After the jailbreak succeeds and elfldr is listening on `127.0.0.1:9021`, the pa
 - **Fully offline chain**: the ElNino page is embedded in the installer, verified by AppCache, and served from the local cache afterwards. Cache-busting query strings and the remote `breadjs.github.io` fallback were removed so offline loading always hits the cache.
 - **Homescreen app** named **ElNino eymenhuda's Fork**, with the project's `project-logo.png` as its icon (512×512) and the installer page logo.
 - **Automatic payload handoff**: after the ElNino chain succeeds, elfldr downloads and starts the bundled unified-autoloader ELF from raw.githubusercontent.com. It runs `ps5_autoloader/autoload.txt` if present, otherwise launches Payload Manager NG.
-- **Self-contained installer**: exposes the cached page over `127.0.0.1:18182`, serves `/install` and shuts down after installing. Uses title ID `ELNA00001` so it does not collide with the upstream Wobkot autoloader app.
+- **Self-contained installer**: exposes the cached page over `127.0.0.1:18183`, serves `/install` and shuts down after installing. Uses title ID `ELNA00001` so it does not collide with the upstream Wobkot autoloader app.
 - **Diagnostics without required parameters**: sensible defaults work out of the box; optional URL switches are listed below.
 - **No Wobkot / Relapse dependency**: only the lean ElNino page files are staged (30 files, ~2 MB less than the upstream staging).
 
@@ -66,6 +66,7 @@ ElNino's own timing/tuning switches (`?timing=0`, `?wait=<ms>`, `?spin=<ms>`, `?
 
 ## What changed from upstream ps5-webkit-autoloader
 
+- **v1.0.8:** synced upstream commit `fe0b4c0` (eymenhuda): moved the installer's local cache server and app deeplink from port `18182` to **`18183`** to avoid a stale PS5-LiteJB AppCache collision.
 - **v1.0.7:** fixed **Payload Manager NG v0.7.8** on firmware **14.40/14.42** by embedding the 14.40+ firmware-dispatch patch (patch by Kris/songwufan): the official v0.7.8 binary only recognizes firmware up to 14.23 and exited before starting its web server (port 8084) on 14.40/14.42. The patched NG accepts 14.40–14.42 by routing them to the same offset table.
 - **v1.0.6:** switched the embedded payload back to **Payload Manager NG v0.7.8** (by corgan2222) inside the unified autoloader, keeping the v1.0.5 ElNino chain and offline `/data/elnino_autoloader/autoload.elf` handoff.
 - **v1.0.5:** faster ElNino jailbreak (tighter kernel/FontRanges waits, URL-tunable timing), opt-in live probe/timing logging (`?livedetail=1`), and 500 ms elfldr handoff delay.
@@ -76,10 +77,10 @@ ElNino's own timing/tuning switches (`?timing=0`, `?wait=<ms>`, `?spin=<ms>`, `?
 - Replaced the Wobkot/Relapse `frontend/autoloader` page with the self-contained **ElNino** frontend under `frontend/elnino/` (own WebKit/kernel chain, bundled `elfldr.elf`, firmware offsets/calibrations for 14.00–14.42).
 - Added `tools/build_elnino_page.py` to stage the ElNino page for the embedded registry; removed the modular Wobkot/remote-loader staging from the `page` target.
 - Installer page, pointer page and on-console HTTP server now accept **14.00–14.42** instead of Wobkot's 3.00–13.60.
-- Branding and identity: app name **ElNino eymenhuda's Fork**, title ID `ELNA00001`, port `18182`, process name `elna.elf`, logo from `project-logo.png` (`assets/icon0.png` is a committed 512×512 copy), version bumped to `1.0.1`.
+- Branding and identity: app name **ElNino eymenhuda's Fork**, title ID `ELNA00001`, port `18183`, process name `elna.elf`, logo from `project-logo.png` (`assets/icon0.png` is a committed 512×512 copy), version bumped to `1.0.1`.
 - ElNino page adapted for offline AppCache use (fixed `src/main.js`, no cache-busting `?v=` query strings, no remote fallback, no `boot.original.js`/`boot.js` staged).
 - `src/main.js` hands off to the bundled unified-autoloader ELF (`payloads/autoload.elf`, v0.1.8 with the 14.40/14.42-patched Payload Manager NG v0.7.8) via elfldr's `?uri=` endpoint, with `?noautoload=1`, `?autoloaddelay=<ms>` and `?autoload=<url>` diagnostics.
-- Added a GitHub Actions workflow (`.github/workflows/build.yml`) that builds `installer.elf` in the PS5 payload SDK Docker image on every push to `main`, uploads it as a build artifact, and publishes `eymenhuda-elninoautoloader.elf` to the `elnino-v1.0.7` release.
+- Added a GitHub Actions workflow (`.github/workflows/build.yml`) that builds `installer.elf` in the PS5 payload SDK Docker image on every push to `main`, uploads it as a build artifact, and publishes `eymenhuda-elninoautoloader.elf` to the `elnino-v1.0.8` release.
 
 ## Repository layout
 
@@ -102,7 +103,7 @@ No local Docker is required. Every push to `main` triggers **GitHub Actions → 
 1. checks out the repository with submodules (`third_party/ps5-webkit-remote-loader`),
 2. builds the SDK Docker image and runs `make clean all` (`BUILD_TYPE=stable`),
 3. uploads `installer.elf` as a build artifact,
-4. copies it to `eymenhuda-elninoautoloader.elf` and uploads it to the `elnino-v1.0.7` release with `--clobber`.
+4. copies it to `eymenhuda-elninoautoloader.elf` and uploads it to the `elnino-v1.0.8` release with `--clobber`.
 
 The build can also be started manually from the Actions tab (`workflow_dispatch`).
 

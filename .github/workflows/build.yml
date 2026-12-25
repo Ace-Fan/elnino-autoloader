@@ -44,11 +44,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          TAG="elnino-v1.0.7"
+          TAG="elnino-v1.0.8"
           cp installer.elf eymenhuda-elninoautoloader.elf
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" \
-              --title "ElNino eymenhuda's Fork v1.0.7" \
-              --notes "Offline ElNino WebKit autoloader installer for PS5 firmware 14.00-14.42. v1.0.7: embeds Payload Manager NG v0.7.8 (by corgan2222, 14.40/14.42 firmware-dispatch patch by Kris/songwufan) inside the unified autoloader and installs it to /data/elnino_autoloader/autoload.elf, so the post-jailbreak handoff is fully offline. Fixes NG exiting on 14.40/14.42 before its web server starts. After the ElNino chain finishes, it runs ps5_autoloader/autoload.txt from USB or /data, otherwise opens Payload Manager NG on port 8084."
+              --title "ElNino eymenhuda's Fork v1.0.8" \
+              --notes "Offline ElNino WebKit autoloader installer for PS5 firmware 14.00-14.42. v1.0.8: syncs upstream commit fe0b4c0 (move the local cache server / app deeplink from port 18182 to 18183 to avoid stale PS5-LiteJB AppCache), keeps the embedded 14.40/14.42-patched Payload Manager NG v0.7.8 (by corgan2222, patch by Kris/songwufan) inside the unified autoloader installed to /data/elnino_autoloader/autoload.elf, so the post-jailbreak handoff is fully offline. After the ElNino chain finishes, it runs ps5_autoloader/autoload.txt from USB or /data, otherwise opens Payload Manager NG on port 8084."
           fi
           gh release upload "$TAG" eymenhuda-elninoautoloader.elf --clobber
