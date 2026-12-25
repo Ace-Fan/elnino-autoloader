@@ -9,12 +9,12 @@ An offline homescreen autoloader for PS5 firmware **14.00 - 14.42**, combining:
 
 The ElNino page is embedded inside the installer ELF, cached by the PS5 browser (AppCache), and installed on the homescreen as **ElNino eymenhuda's Fork**. Launching the app runs the whole ElNino jailbreak from the local cache — **no PC, DNS or web server required**.
 
-After the jailbreak succeeds and elfldr is listening on `127.0.0.1:9021`, the page hands off to the bundled **ps5-unified-autoloader** payload, which either runs your `autoload.txt` list or opens the embedded **Payload Manager NG**.
+After the jailbreak succeeds and elfldr is listening on `127.0.0.1:9021`, the page hands off to the bundled **ps5-unified-autoloader** payload, which either runs your `autoload.txt` list or opens the embedded **Payload Manager NG** (v0.7.8, patched to accept firmware 14.40/14.42).
 
 ## Download
 
-- Release page: [elnino-v1.0.6](https://github.com/eymenhuda/elnino-autoloader/releases/tag/elnino-v1.0.6)
-- Installer ELF: [`eymenhuda-elninoautoloader.elf`](https://github.com/eymenhuda/elnino-autoloader/releases/download/elnino-v1.0.6/eymenhuda-elninoautoloader.elf)
+- Release page: [elnino-v1.0.7](https://github.com/eymenhuda/elnino-autoloader/releases/tag/elnino-v1.0.7)
+- Installer ELF: [`eymenhuda-elninoautoloader.elf`](https://github.com/eymenhuda/elnino-autoloader/releases/download/elnino-v1.0.7/eymenhuda-elninoautoloader.elf)
 
 ## Features
 
@@ -66,6 +66,7 @@ ElNino's own timing/tuning switches (`?timing=0`, `?wait=<ms>`, `?spin=<ms>`, `?
 
 ## What changed from upstream ps5-webkit-autoloader
 
+- **v1.0.7:** fixed **Payload Manager NG v0.7.8** on firmware **14.40/14.42** by embedding the 14.40+ firmware-dispatch patch (patch by Kris/songwufan): the official v0.7.8 binary only recognizes firmware up to 14.23 and exited before starting its web server (port 8084) on 14.40/14.42. The patched NG accepts 14.40–14.42 by routing them to the same offset table.
 - **v1.0.6:** switched the embedded payload back to **Payload Manager NG v0.7.8** (by corgan2222) inside the unified autoloader, keeping the v1.0.5 ElNino chain and offline `/data/elnino_autoloader/autoload.elf` handoff.
 - **v1.0.5:** faster ElNino jailbreak (tighter kernel/FontRanges waits, URL-tunable timing), opt-in live probe/timing logging (`?livedetail=1`), and 500 ms elfldr handoff delay.
 - **v1.0.4:** switched the embedded payload back to the original **Payload Manager v0.6.6** stock theme (no UI theme overrides).
@@ -77,8 +78,8 @@ ElNino's own timing/tuning switches (`?timing=0`, `?wait=<ms>`, `?spin=<ms>`, `?
 - Installer page, pointer page and on-console HTTP server now accept **14.00–14.42** instead of Wobkot's 3.00–13.60.
 - Branding and identity: app name **ElNino eymenhuda's Fork**, title ID `ELNA00001`, port `18182`, process name `elna.elf`, logo from `project-logo.png` (`assets/icon0.png` is a committed 512×512 copy), version bumped to `1.0.1`.
 - ElNino page adapted for offline AppCache use (fixed `src/main.js`, no cache-busting `?v=` query strings, no remote fallback, no `boot.original.js`/`boot.js` staged).
-- `src/main.js` hands off to the bundled unified-autoloader ELF (`payloads/autoload.elf`, v0.1.8 with Payload Manager NG v0.7.8) via elfldr's `?uri=` endpoint, with `?noautoload=1`, `?autoloaddelay=<ms>` and `?autoload=<url>` diagnostics.
-- Added a GitHub Actions workflow (`.github/workflows/build.yml`) that builds `installer.elf` in the PS5 payload SDK Docker image on every push to `main`, uploads it as a build artifact, and publishes `eymenhuda-elninoautoloader.elf` to the `elnino-v1.0.6` release.
+- `src/main.js` hands off to the bundled unified-autoloader ELF (`payloads/autoload.elf`, v0.1.8 with the 14.40/14.42-patched Payload Manager NG v0.7.8) via elfldr's `?uri=` endpoint, with `?noautoload=1`, `?autoloaddelay=<ms>` and `?autoload=<url>` diagnostics.
+- Added a GitHub Actions workflow (`.github/workflows/build.yml`) that builds `installer.elf` in the PS5 payload SDK Docker image on every push to `main`, uploads it as a build artifact, and publishes `eymenhuda-elninoautoloader.elf` to the `elnino-v1.0.7` release.
 
 ## Repository layout
 
@@ -86,7 +87,7 @@ ElNino's own timing/tuning switches (`?timing=0`, `?wait=<ms>`, `?spin=<ms>`, `?
 frontend/elnino/          Embedded ElNino page (index.html, styles.css, src/, elfldr.elf)
 frontend/installer-page/  Browser installer page served by the installer ELF
 frontend/pointer/         Homescreen app entry page (firmware check + redirect)
-payloads/autoload.elf     Bundled ps5-unified-autoloader ELF with Payload Manager NG v0.7.8 embedded
+payloads/autoload.elf     Bundled ps5-unified-autoloader ELF with Payload Manager NG v0.7.8 (14.40/14.42-patched) embedded
 tools/build_elnino_page.py  Stages the ElNino page into build/autoloader
 tools/gen_version.py      Version header + assets/param.json (app title from param.json.template)
 src/                      Installer C sources (HTTP server, AppCache /install flow)
@@ -101,7 +102,7 @@ No local Docker is required. Every push to `main` triggers **GitHub Actions → 
 1. checks out the repository with submodules (`third_party/ps5-webkit-remote-loader`),
 2. builds the SDK Docker image and runs `make clean all` (`BUILD_TYPE=stable`),
 3. uploads `installer.elf` as a build artifact,
-4. copies it to `eymenhuda-elninoautoloader.elf` and uploads it to the `elnino-v1.0.6` release with `--clobber`.
+4. copies it to `eymenhuda-elninoautoloader.elf` and uploads it to the `elnino-v1.0.7` release with `--clobber`.
 
 The build can also be started manually from the Actions tab (`workflow_dispatch`).
 
@@ -125,6 +126,7 @@ If this autoloader saved you time or helped you out, you can buy me a coffee. It
 - **eymenhuda** — ElNino fork (speed/timing tuning, monochrome UI, autoloader integration) and this autoloader
 - **itsPLK** — ps5-webkit-autoloader, ps5-unified-autoloader, ps5-elfldr, Payload Manager
 - **corgan2222** — [Payload Manager NG](https://github.com/corgan2222/ps5-payload-manager)
+- **Kris/songwufan** — firmware 14.40+ dispatch patch for Payload Manager NG v0.7.8
 - **ufm42, soniciso1, john-tornblom** and contributors — upstream WebKit / Relapse / SDK work
 - **sidharthify**, **n13ldo** and ElNino contributors — firmware 14.00 / 14.40 support
 
