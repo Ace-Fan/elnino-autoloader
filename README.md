@@ -22,7 +22,7 @@ After the jailbreak succeeds and elfldr is listening on `127.0.0.1:9021`, the pa
 - **Fully offline chain**: the ElNino page is embedded in the installer, verified by AppCache, and served from the local cache afterwards. Cache-busting query strings and the remote `breadjs.github.io` fallback were removed so offline loading always hits the cache.
 - **Homescreen app** named **ElNino eymenhuda's Fork**, with the project's `project-logo.png` as its icon (512×512) and the installer page logo.
 - **Automatic payload handoff**: after the ElNino chain succeeds, elfldr downloads and starts the bundled unified-autoloader ELF from raw.githubusercontent.com. It runs `ps5_autoloader/autoload.txt` if present, otherwise launches the Payload Manager.
-- **Self-contained installer**: exposes the cached page over `127.0.0.1:18182`, serves `/install` and shuts down after installing. Uses title ID `ELNA00001` so it does not collide with the upstream Wobkot autoloader app.
+- **Self-contained installer**: exposes the cached page over `127.0.0.1:18183`, serves `/install` and shuts down after installing. Uses title ID `ELNA00001` so it does not collide with the upstream Wobkot autoloader app.
 - **Diagnostics without required parameters**: sensible defaults work out of the box; optional URL switches are listed below.
 - **No Wobkot / Relapse dependency**: only the lean ElNino page files are staged (30 files, ~2 MB less than the upstream staging).
 
